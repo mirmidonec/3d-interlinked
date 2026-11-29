@@ -23,6 +23,10 @@ public class DayUI : MonoBehaviour
     [SerializeField] private TMP_FontAsset font;
     [SerializeField] private Color accent = new Color(0.25f, 0.85f, 1f);
 
+    [Header("Tutorial")]
+    [Tooltip("Показывать туториал при каждом старте дня 1 (удобно для тестов). Иначе только один раз.")]
+    [SerializeField] private bool alwaysShowTutorial = false;
+
     [Header("References (найдутся сами, если пусто)")]
     [SerializeField] private PlayerController player;
 
@@ -35,6 +39,8 @@ public class DayUI : MonoBehaviour
     [SerializeField] private AudioClip denySound;
 
     public TMP_FontAsset Font => font;
+    public RectTransform MetaRect => _metaRect;
+    public RectTransform QuestRect => _questPanel;
 
     private const string Green = "#7CFC9A";
     private const string Red = "#FF6B6B";
@@ -56,6 +62,9 @@ public class DayUI : MonoBehaviour
     private RectTransform _hudRoot, _cardLine;
     private TMP_Text _hudTitle, _hudMoney;
     private RectTransform _recPill;
+    private RectTransform _metaRect;
+    private ScrollRect _reportScroll;
+    private bool _reportAutoScroll = true;
     private Image _recDot;
     private TMP_Text _recText;
     private StatRow _ammoRow, _tapeRow, _strikeRow;
@@ -154,6 +163,10 @@ public class DayUI : MonoBehaviour
     private void Update()
     {
         float dt = Time.unscaledDeltaTime;
+
+        // игрок листает отчёт сам: прекращаем автопрокрутку вниз
+        if (_reportGroup.alpha > 0.5f && Mathf.Abs(Input.mouseScrollDelta.y) > 0.01f)
+            _reportAutoScroll = false;
 
         bool dialogue = player != null && player.IsDialogue;
         bool show = !_locked && !IntroText.isIntro && !Ending.IsEnding && !CameraTranzition.InPC && !dialogue;
@@ -266,7 +279,18 @@ public class DayUI : MonoBehaviour
             yield return new WaitUntil(() => !IntroText.isIntro);
             yield return new WaitForSecondsRealtime(3.5f);
             yield return ToastRoutine($"{title}\n<size=60%>{sub}</size>", 3f);
+
+            // Туториал: после интро и после того, как плашка дня погасла
+            if (TutorialUI.ShouldShow(alwaysShowTutorial))
+                yield return RunTutorial();
         }
+    }
+
+    private IEnumerator RunTutorial()
+    {
+        var tut = gameObject.AddComponent<TutorialUI>();
+        yield return StartCoroutine(tut.Run(this, player, font));
+        Destroy(tut);
     }
 
     private IEnumerator ToastRoutine(string text, float time)
@@ -308,6 +332,7 @@ public class DayUI : MonoBehaviour
         _reportSub.text = "";
         _reportTitle.text = "";
         _reportButton.gameObject.SetActive(false);
+        _reportAutoScroll = true;
 
         SetGroup(_reportGroup, true);
         _reportGroup.alpha = 0f;
@@ -431,6 +456,7 @@ public class DayUI : MonoBehaviour
 
         var cg = row.gameObject.AddComponent<CanvasGroup>();
         StartCoroutine(UiFx.Appear(cg, 0f, 0.28f));
+        if (_reportAutoScroll) StartCoroutine(ScrollBottom());
         return cg;
     }
 
@@ -836,6 +862,7 @@ public class DayUI : MonoBehaviour
 
         // Карточка: день, деньги, расходники
         RectTransform meta = MakePanel(_hudRoot, "Meta", out _);
+        _metaRect = meta;
 
         // Шапка: день слева, плашка "кассета вставлена" справа
         RectTransform head = NewRect("Head", meta);
@@ -1000,7 +1027,34 @@ public class DayUI : MonoBehaviour
         _reportTitle.characterSpacing = 6f;
         AddLayout(_reportTitle.gameObject, 100f);
 
-        _reportRows = NewRect("Rows", col);
+        BuildReportScroll(col);
+
+        _reportButton = MakeButton(col, "Continue", 80f);
+        _reportButton.onClick.AddListener(OnReportContinue);
+        _reportButton.gameObject.AddComponent<CanvasGroup>();
+    }
+
+    /// <summary>Строки отчёта лежат в прокручиваемом списке: колесо мыши, перетаскивание и полоса справа.</summary>
+    private void BuildReportScroll(RectTransform col)
+    {
+        RectTransform scrollRt = NewRect("Scroll", col);
+        UiFx.Layout(scrollRt.gameObject, minH: 430f, prefH: 430f);
+        var catcher = scrollRt.gameObject.AddComponent<Image>();
+        catcher.color = new Color(0f, 0f, 0f, 0f);
+        catcher.raycastTarget = true;
+        _reportScroll = scrollRt.gameObject.AddComponent<ScrollRect>();
+
+        RectTransform viewport = NewRect("Viewport", scrollRt);
+        UiFx.Stretch(viewport, 0f, 18f, 0f, 0f);
+        viewport.gameObject.AddComponent<RectMask2D>();
+
+        _reportRows = NewRect("Rows", viewport);
+        _reportRows.anchorMin = new Vector2(0f, 1f);
+        _reportRows.anchorMax = new Vector2(1f, 1f);
+        _reportRows.pivot = new Vector2(0.5f, 1f);
+        _reportRows.anchoredPosition = Vector2.zero;
+        _reportRows.sizeDelta = Vector2.zero;
+
         var v = _reportRows.gameObject.AddComponent<VerticalLayoutGroup>();
         v.spacing = 8f;
         v.childAlignment = TextAnchor.UpperCenter;
@@ -1008,11 +1062,44 @@ public class DayUI : MonoBehaviour
         v.childControlHeight = true;
         v.childForceExpandWidth = true;
         v.childForceExpandHeight = false;
-        UiFx.Layout(_reportRows.gameObject, minH: 560f);
+        var fit = _reportRows.gameObject.AddComponent<ContentSizeFitter>();
+        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        _reportButton = MakeButton(col, "Continue", 80f);
-        _reportButton.onClick.AddListener(OnReportContinue);
-        _reportButton.gameObject.AddComponent<CanvasGroup>();
+        // полоса прокрутки
+        RectTransform sbRt = NewRect("Scrollbar", scrollRt);
+        sbRt.anchorMin = new Vector2(1f, 0f);
+        sbRt.anchorMax = new Vector2(1f, 1f);
+        sbRt.pivot = new Vector2(1f, 0.5f);
+        sbRt.sizeDelta = new Vector2(8f, 0f);
+        sbRt.anchoredPosition = Vector2.zero;
+        UiFx.Panel(sbRt, new Color(1f, 1f, 1f, 0.06f), 4);
+
+        RectTransform slide = NewRect("Sliding", sbRt);
+        Stretch(slide);
+        Image handle = UiFx.Img(slide, "Handle", UiFx.Rounded(4), new Color(1f, 1f, 1f, 0.35f), true);
+        handle.raycastTarget = true;
+
+        Scrollbar sb = sbRt.gameObject.AddComponent<Scrollbar>();
+        sb.handleRect = handle.rectTransform;
+        sb.targetGraphic = handle;
+        sb.direction = Scrollbar.Direction.BottomToTop;
+
+        _reportScroll.content = _reportRows;
+        _reportScroll.viewport = viewport;
+        _reportScroll.horizontal = false;
+        _reportScroll.vertical = true;
+        _reportScroll.movementType = ScrollRect.MovementType.Clamped;
+        _reportScroll.scrollSensitivity = 45f;
+        _reportScroll.verticalScrollbar = sb;
+        _reportScroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+    }
+
+    private IEnumerator ScrollBottom()
+    {
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        if (_reportAutoScroll && _reportScroll != null)
+            _reportScroll.verticalNormalizedPosition = 0f;
     }
 
     private void BuildShop()
@@ -1145,6 +1232,7 @@ public class DayUI : MonoBehaviour
 
         var cg = row.gameObject.AddComponent<CanvasGroup>();
         StartCoroutine(UiFx.Appear(cg, 0f, 0.28f));
+        if (_reportAutoScroll) StartCoroutine(ScrollBottom());
     }
 
     private RectTransform NewRect(string name, Transform parent)

@@ -131,11 +131,11 @@ public class PauseMenu : MonoBehaviour
 
     private void Update()
     {
-        if (Ending.IsEnding || IntroText.isIntro || player.IsDialogue)
-        {
-            _pauseMenu.gameObject.SetActive(false);
-            return;
-        }
+      if (Ending.IsEnding || IntroText.isIntro || player.IsDialogue || TutorialUI.IsActive)
+{
+    _pauseMenu.gameObject.SetActive(false);
+    return;
+}
         if (CameraTranzition.InPC)
         {
             _pauseMenu.gameObject.SetActive(false);
