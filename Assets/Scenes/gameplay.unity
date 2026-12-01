@@ -7345,6 +7345,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef7edfea59392ef4683eae9bc811f617, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  font: {fileID: 0}
   wave: {fileID: 707067448}
   slider: {fileID: 510564138}
   percentText: {fileID: 1566389924}
@@ -14438,37 +14439,31 @@ MonoBehaviour:
   - {fileID: 243988864}
   - {fileID: 760574777}
   - {fileID: 1516007044}
-  typingSpeed: 0.04
   pulseText: {fileID: 1734685964}
   pupilText: {fileID: 695026451}
   delayText: {fileID: 1838697608}
-  iterations: []
-  eyeBehaviour: {fileID: 247591341}
-  pupilDilation: 0
-  type: {fileID: 8300000, guid: b41af0f0003947e4f864f0fddd0467d1, type: 3}
-  buttonChooseSound: {fileID: 8300000, guid: 9dbf7982e23c3a540be0b698b5ae1ddd, type: 3}
-  source: {fileID: 1424138659}
   QuestionPanel: {fileID: 1695376689}
   AnswerPanel: {fileID: 2059345842}
-  pulseMin: 70
-  pulseMax: 80
-  pupilMin: 0.5
-  pupilMax: 0.6
-  naturalChangeSpeed: 0.1
-  Ost: {fileID: 628240268}
-  IsDone: 0
   FinalChoicePanel: {fileID: 426598463}
+  statsPanel: {fileID: 1639536014}
   replicantButton: {fileID: 604422447}
   humanButton: {fileID: 1071540305}
   tapeButton: {fileID: 1936820256}
-  statsPanel: {fileID: 1639536014}
   finalStatsText: {fileID: 2077538094}
+  eyeBehaviour: {fileID: 247591341}
+  typingSpeed: 0.04
+  type: {fileID: 8300000, guid: b41af0f0003947e4f864f0fddd0467d1, type: 3}
+  buttonChooseSound: {fileID: 8300000, guid: 9dbf7982e23c3a540be0b698b5ae1ddd, type: 3}
+  source: {fileID: 1424138659}
+  Ost: {fileID: 628240268}
+  rain: {fileID: 8300000, guid: b6b1a2725ae7ba143b744c30c7169789, type: 3}
   endClip: {fileID: 8300000, guid: 573ee70a87e4a1847af0179c036bfb51, type: 3}
   volume: {fileID: 1347605449}
-  rain: {fileID: 8300000, guid: b6b1a2725ae7ba143b744c30c7169789, type: 3}
   tranz: {fileID: 1347605451}
+  IsDone: 0
   isFinaleStart: 0
   iScHOICErEPLICANT: 0
+  ui: {fileID: 0}
 --- !u!114 &1424138655
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -21862,6 +21857,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   font: {fileID: 11400000, guid: 2f75afadabff8894cb58c69272a4b20b, type: 2}
   accent: {r: 0.25, g: 0.85, b: 1, a: 1}
+  alwaysShowTutorial: 1
   player: {fileID: 0}
   audioSource: {fileID: 0}
   tickSound: {fileID: 0}
