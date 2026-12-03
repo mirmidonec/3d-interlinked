@@ -113,7 +113,10 @@ public static class InterrogationContent
             }
         };
     }
-
+public static Persona ForIndex(int i)
+{
+    return i == 0 ? Courier() : Medic();
+}
     private static Persona Medic()
     {
         return new Persona

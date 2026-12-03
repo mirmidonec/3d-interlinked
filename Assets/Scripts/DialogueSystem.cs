@@ -73,11 +73,9 @@ public class DialogueSystem : MonoBehaviour
 
     private void Start()
     {
-        string npcName = (NpcChoiser.Instance != null && NpcChoiser.Instance.currentNpc != null)
-            ? NpcChoiser.Instance.currentNpc.gameObject.name
-            : "";
+        
 
-        _persona = InterrogationContent.ForNpc(npcName);
+       _persona = InterrogationContent.ForIndex(GameState.TodayPersona);
         _case = CaseFile.Create(_persona, GameState.SuspectIsReplicant, GameState.Day);
         _seed = Random.value * 100f;
 

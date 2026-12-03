@@ -157,9 +157,7 @@ public class SuspectModel
 
         if (!replicant)
         {
-            m.profile = Pick(
-                new[] { Profile.Calm, Profile.Nervous, Profile.Stoic, Profile.Liar, Profile.Trauma, Profile.BetaBlock },
-                new[] { 0.30f, 0.14f + 0.03f * d, 0.12f, 0.18f + 0.03f * d, 0.12f, 0.12f });
+            m.profile = m.profile = GameState.TodayProfile;
             m.voiceSynth = Random.Range(4f, 28f);
             m.voiceStress = Random.Range(8f, 28f);
             m.fluent = true;
@@ -197,9 +195,7 @@ public class SuspectModel
         }
         else
         {
-            m.profile = Pick(
-                new[] { Profile.Smooth, Profile.Glitchy, Profile.Mimic, Profile.Veteran },
-                new[] { 0.25f, Mathf.Max(0.1f, 0.30f - 0.05f * d), 0.20f + 0.05f * d, 0.15f + 0.03f * d });
+            m.profile = m.profile = GameState.TodayProfile;
             m.voiceSynth = Random.Range(75f, 92f);
             m.voiceStress = Random.Range(5f, 30f);
 

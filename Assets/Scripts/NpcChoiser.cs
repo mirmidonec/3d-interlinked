@@ -39,7 +39,8 @@ public class NpcChoiser : MonoBehaviour
 
         LastIndex = index;
         currentNpc = npcs[index];
-        GameState.SuspectIsReplicant = currentNpc.IsReplicant;
+        GameState.EnsurePlan();
+GameState.SuspectIsReplicant = GameState.TodayReplicant;
 
         for (int i = 0; i < npcs.Length; i++)
         {

@@ -60,6 +60,7 @@ public class PlayerInteract : MonoBehaviour
         {
             if (_currentInteractable != newInteractable)
             {
+                FocusBrackets.Instance.SetTarget(hit.collider);
                 if (_currentInteractable != null)
                 {
                     _currentInteractable.OnLoseFocus();
@@ -124,6 +125,7 @@ public class PlayerInteract : MonoBehaviour
     private void ClearCurrentInteractable()
     {
         if (_currentInteractable == null) return;
+        if (FocusBrackets.Exists) FocusBrackets.Instance.Clear();
 
         _currentInteractable.OnLoseFocus();
         _currentInteractable.OnTextChanged -= UpdateInteractionText;
@@ -144,5 +146,10 @@ public class PlayerInteract : MonoBehaviour
 
         _currentInteractable = null;
     }
+
+    private void OnDisable()
+{
+    if (FocusBrackets.Exists) FocusBrackets.Instance.Clear();
+}
 
 }

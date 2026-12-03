@@ -88,6 +88,7 @@ public static class GameState
         Ammo = StartAmmo;
         Cassettes = StartCassettes;
         Strikes = 0;
+        PlanReplicant = null;
         CorrectCount = 0;
         NpcChoiser.LastIndex = -1;
         BeginDay();
@@ -206,4 +207,51 @@ foreach (ReportLine e in ExtraLines) r.Lines.Add(e);
         _report = r;
         return r;
     }
+
+    public static bool[] PlanReplicant;
+public static Profile[] PlanProfile;
+public static int[] PlanPersona;
+
+public static bool TodayReplicant { get { return PlanReplicant[Mathf.Clamp(Day - 1, 0, TotalDays - 1)]; } }
+public static Profile TodayProfile { get { return PlanProfile[Mathf.Clamp(Day - 1, 0, TotalDays - 1)]; } }
+public static int TodayPersona { get { return PlanPersona[Mathf.Clamp(Day - 1, 0, TotalDays - 1)]; } }
+
+public static void EnsurePlan()
+{
+    if (PlanReplicant == null || Day == 1) GeneratePlan();
+}
+
+private static void Shuffle<T>(IList<T> l)
+{
+    for (int i = l.Count - 1; i > 0; i--)
+    {
+        int j = Random.Range(0, i + 1);
+        T t = l[i]; l[i] = l[j]; l[j] = t;
+    }
+}
+
+public static void GeneratePlan()
+{
+    int reps = Random.Range(1, TotalDays);
+    var flags = new List<bool>();
+    for (int i = 0; i < TotalDays; i++) flags.Add(i < reps);
+    Shuffle(flags);
+
+    var hum = new List<Profile> { Profile.Calm, Profile.Nervous, Profile.Stoic, Profile.Liar, Profile.Trauma, Profile.BetaBlock };
+    var rep = new List<Profile> { Profile.Smooth, Profile.Glitchy, Profile.Mimic, Profile.Veteran };
+    Shuffle(hum);
+    Shuffle(rep);
+
+    PlanReplicant = new bool[TotalDays];
+    PlanProfile = new Profile[TotalDays];
+    PlanPersona = new int[TotalDays];
+    int h = 0, r = 0;
+    for (int i = 0; i < TotalDays; i++)
+    {
+        PlanReplicant[i] = flags[i];
+        PlanProfile[i] = flags[i] ? rep[r++] : hum[h++];
+        PlanPersona[i] = Random.Range(0, 2);
+    }
+    Debug.Log("[TestPlan] " + string.Join(", ", System.Array.ConvertAll(PlanProfile, p => p.ToString())));
+}
 }
