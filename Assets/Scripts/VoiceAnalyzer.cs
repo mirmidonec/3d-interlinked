@@ -70,6 +70,7 @@ public class VoiceAnalyzer : MonoBehaviour
     private bool _locked;
     private float _phase;
     private float _flashT = 1f;
+    private float _stress, _elapsed;
 
     // ===================================================================
     // Жизненный цикл
@@ -123,12 +124,9 @@ public class VoiceAnalyzer : MonoBehaviour
         bool isReplicant = GameState.SuspectIsReplicant;
 
         // В 25% случаев запись неоднозначна: игроку придётся опираться на пульс и зрачок.
-        if (Random.value < 0.25f)
-            _truth = Random.Range(40f, 60f);
-        else
-            _truth = isReplicant ? Random.Range(68f, 94f) : Random.Range(6f, 32f);
-
-        _ideal = Random.Range(0.15f, 0.85f);
+     CaseFile cf = CaseFile.Current;
+_truth = cf != null ? cf.model.voiceSynth : (GameState.SuspectIsReplicant ? 80f : 15f);
+_stress = cf != null ? cf.model.voiceStress : 20f;
 
         float start;
         do { start = Random.value; } while (Mathf.Abs(start - _ideal) < 0.3f);
@@ -153,6 +151,7 @@ public class VoiceAnalyzer : MonoBehaviour
         bool hasTape = GameState.TapeLoaded;
 
         if (hasTape && !_locked && active) HandleInput(dt);
+        if (hasTape && !_locked && active) _elapsed += dt;
 
         // качество сигнала
         float d = Mathf.Abs(_dial.Value01 - _ideal);
@@ -198,6 +197,9 @@ public class VoiceAnalyzer : MonoBehaviour
 
     private void LockOn()
     {
+        float err = Mathf.Lerp(3f, 16f, Mathf.Clamp01(_elapsed / 20f));
+_truth = Mathf.Clamp(_truth + Random.Range(-err, err), 0f, 100f);
+_stress = Mathf.Clamp(_stress + Random.Range(-err, err), 0f, 100f);
         _locked = true;
         _reveal = 0f;
         _flashT = 0f;
@@ -277,6 +279,8 @@ public class VoiceAnalyzer : MonoBehaviour
             _caption.text = _truth >= 60f ? Loc.T("REPLICANT LIKELY", "ВЕРОЯТНО РЕПЛИКАНТ")
                           : (_truth <= 40f ? Loc.T("HUMAN LIKELY", "ВЕРОЯТНО ЧЕЛОВЕК")
                                            : Loc.T("INCONCLUSIVE: RELY ON PULSE AND PUPIL", "НЕОДНОЗНАЧНО: ОПИРАЙТЕСЬ НА ПУЛЬС И ЗРАЧОК"));
+          _caption.text += "   " + Loc.T("STRESS ", "СТРЕСС ") + Mathf.RoundToInt(_stress * UiFx.EaseOutCubic(_reveal)) + "%";
+_caption.fontSize = 24;
             _caption.color = pc;
             _probMarker.gameObject.SetActive(true);
             _probMarker.rectTransform.anchorMin = new Vector2(shown / 100f, 0f);

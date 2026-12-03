@@ -5,19 +5,10 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Rendering.PostProcessing;
 
-/// <summary>
-/// Режиссёр допроса. Вся "наука" в InterrogationModel, весь контент в InterrogationContent,
-/// вся картинка в InterrogationUI. Здесь только порядок событий:
-///
-///   5 раундов -> (иногда помехи сигнала) -> выбор вопроса -> пауза -> реакция тела -> ответ
-///   -> карточка измерения (+ иногда микровыражение, которое можно поймать кликом)
-///   -> финал: вердикт.
-/// </summary>
 public class DialogueSystem : MonoBehaviour
 {
     public static DialogueSystem instance;
 
-    [Header("UI (подменяет InterrogationUI, старые ссылки нужны, чтобы спрятать старый интерфейс)")]
     public TMP_Text dialogueText;
     public Button[] questionButtons;
     public TMP_Text pulseText;
@@ -29,11 +20,10 @@ public class DialogueSystem : MonoBehaviour
     public GameObject statsPanel;
     public Button replicantButton;
     public Button humanButton;
-    public Button tapeButton;          // "Прослушать запись"
+    public Button tapeButton;
     public TMP_Text finalStatsText;
     public EyeBehaviour eyeBehaviour;
 
-    [Header("Звук")]
     public float typingSpeed = 0.04f;
     public AudioClip type;
     public AudioClip buttonChooseSound;
@@ -42,7 +32,6 @@ public class DialogueSystem : MonoBehaviour
     public AudioClip rain;
     public AudioClip endClip;
 
-    [Header("Финал")]
     public PostProcessVolume volume;
     public CameraTranzition tranz;
 
@@ -53,32 +42,26 @@ public class DialogueSystem : MonoBehaviour
     [HideInInspector] public InterrogationUI ui;
 
     private Persona _persona;
-    private SuspectModel _model;
-    private readonly List<QuestionDef[]> _roundQuestions = new List<QuestionDef[]>();
-    private readonly List<RoundResult> _results = new List<RoundResult>();
-    private int _round;
-    private int _drifts;
-    private bool _unreliableNext, _preciseNext;
+    private CaseFile _case;
+    private readonly HashSet<QuestionDef> _asked = new HashSet<QuestionDef>();
+    private readonly Dictionary<string, QuestionDef> _factQs = new Dictionary<string, QuestionDef>();
+    private QuestionDef[] _turnQs;
+    private int _turn, _drifts;
+    private bool _preciseNext, _guardDown, _baseSet, _ending;
 
     private bool isTyping;
     private bool isWaitingForClick;
 
-    // физиология на экране
     private float _reactStart = -99f;
-    private float _peakPulse, _peakPupil;
-    private float _delay;
-    private float _noiseUntil;
-    private float _seed;
+    private float _peakPulse, _peakPupil, _peakSkin, _peakBreath;
+    private float _delay, _noiseUntil, _seed;
+    private float _livePulse, _livePupil, _liveSkin, _liveBreath;
 
     private Vignette vignette;
 
     private static readonly Color Green = new Color(0.49f, 0.99f, 0.60f);
     private static readonly Color Amber = new Color(1f, 0.78f, 0.34f);
     private static readonly Color Red = new Color(1f, 0.42f, 0.42f);
-
-    // ===================================================================
-    // Старт
-    // ===================================================================
 
     private void Awake()
     {
@@ -95,22 +78,16 @@ public class DialogueSystem : MonoBehaviour
             : "";
 
         _persona = InterrogationContent.ForNpc(npcName);
-        _model = SuspectModel.Create(GameState.SuspectIsReplicant, GameState.Day, _persona.rounds.Length);
+        _case = CaseFile.Create(_persona, GameState.SuspectIsReplicant, GameState.Day);
         _seed = Random.value * 100f;
 
-        for (int i = 0; i < _persona.rounds.Length; i++)
-            _roundQuestions.Add(InterrogationContent.PickRound(_persona.rounds[i], i == 0));
+        foreach (FactDef f in _case.facts)
+            _factQs[f.key] = InterrogationContent.FactQuestion(f);
 
-        ui.SetBaseline(_model.basePulse, _model.basePupil);
-        ui.SetCaseInfo(_persona.label, _roundQuestions.Count);
-
+        ui.SetCase(_case);
         AnswerPanel.SetActive(false);
-        BeginRound(0);
+        OpenMenu();
     }
-
-    // ===================================================================
-    // Update: физиология и клики
-    // ===================================================================
 
     private void Update()
     {
@@ -123,144 +100,171 @@ public class DialogueSystem : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Показатели = базовая линия + реакция (быстрый подъём, медленный спад) + естественное дрожание.
-    /// Никакой случайности "от балды": всё, что видит игрок, следует из SuspectModel.
-    /// </summary>
     private void UpdatePhysiology()
     {
-        if (_model == null) return;
+        if (_case == null) return;
+        SuspectModel m = _case.model;
 
         float t = Time.time;
         float rt = t - _reactStart;
-
-        float excP = 0f, excU = 0f;
+        float excP = 0f, excU = 0f, excS = 0f, excB = 0f;
         if (rt >= 0f)
         {
             excP = _peakPulse * 1.27f * (1f - Mathf.Exp(-rt / 0.35f)) * Mathf.Exp(-rt / 5.5f);
             excU = _peakPupil * 1.27f * (1f - Mathf.Exp(-rt / 0.25f)) * Mathf.Exp(-rt / 4.0f);
+            excS = _peakSkin * 1.4f * (1f - Mathf.Exp(-rt / 0.9f)) * Mathf.Exp(-rt / 8f);
+            excB = _peakBreath * 1.4f * (1f - Mathf.Exp(-rt / 0.8f)) * Mathf.Exp(-rt / 6f);
         }
 
-        float jp = (Mathf.PerlinNoise(t * 0.7f, _seed) - 0.5f) * 2f * _model.jitterPulse;
-        float ju = (Mathf.PerlinNoise(t * 0.9f, _seed + 5f) - 0.5f) * 2f * _model.jitterPupil;
+        float drift = _case.agitation / 100f * m.stressDrift;
+        float jp = (Mathf.PerlinNoise(t * 0.7f, _seed) - 0.5f) * 2f * m.jitterPulse;
+        float ju = (Mathf.PerlinNoise(t * 0.9f, _seed + 5f) - 0.5f) * 2f * m.jitterPupil;
+        float js = (Mathf.PerlinNoise(t * 0.5f, _seed + 7f) - 0.5f) * 0.3f;
+        float jb = (Mathf.PerlinNoise(t * 0.4f, _seed + 11f) - 0.5f) * (m.steadyBreath ? 0.1f : 1.2f);
 
-        bool drift = t < _noiseUntil;
-        float np = drift ? (Mathf.PerlinNoise(t * 5f, _seed + 9f) - 0.5f) * 14f : 0f;
-        float nu = drift ? (Mathf.PerlinNoise(t * 4f, _seed + 13f) - 0.5f) * 0.10f : 0f;
+        bool unrel = t < _noiseUntil || _case.calibration < 35f;
+        float nm = Mathf.Lerp(0.3f, 1.6f, 1f - _case.calibration / 100f);
+        float np = unrel ? (Mathf.PerlinNoise(t * 5f, _seed + 9f) - 0.5f) * 14f : 0f;
+        float nu = unrel ? (Mathf.PerlinNoise(t * 4f, _seed + 13f) - 0.5f) * 0.10f : 0f;
+        float cn = (Mathf.PerlinNoise(t * 3f, _seed + 21f) - 0.5f) * 2f * nm;
 
-        float pulse = _model.basePulse + excP + jp + np;
-        float pupil = Mathf.Clamp01(_model.basePupil + excU + ju + nu);
+        _livePulse = m.basePulse + drift * 18f + excP + jp + np + cn;
+        _livePupil = Mathf.Clamp01(m.basePupil + drift * 0.05f + excU + ju + nu + cn * 0.004f);
+        _liveSkin = m.baseSkin + drift * 2.5f + excS + js + cn * 0.1f;
+        _liveBreath = m.baseBreath + drift * 4f + excB + jb;
 
-        if (eyeBehaviour != null) eyeBehaviour.SetPupilTarget(pupil);
+        if (eyeBehaviour != null) eyeBehaviour.SetPupilTarget(_livePupil);
         if (ui != null)
         {
-            ui.SetStats(pulse, pupil, _delay);
-            ui.SetSignalUnreliable(drift);
+            ui.SetStats(_livePulse, _livePupil, _delay, _liveSkin, _liveBreath);
+            ui.SetSignalUnreliable(unrel);
         }
     }
 
-    private void TriggerReaction(float pulseDelta, float pupilDelta)
+    private void TriggerReaction(Reading rd)
     {
         _reactStart = Time.time;
-        _peakPulse = pulseDelta;
-        _peakPupil = pupilDelta;
-    }
-
-    // ===================================================================
-    // Раунды
-    // ===================================================================
-
-    private void BeginRound(int r)
-    {
-        if (r >= _roundQuestions.Count)
-        {
-            QuestManager.Instance.CompleteStep(2);
-            StartCoroutine(ShowFinalResult());
-            return;
-        }
-
-        _round = r;
-        StartCoroutine(RoundRoutine(r));
+        _peakPulse = rd.pulse;
+        _peakPupil = rd.pupil;
+        _peakSkin = rd.skin;
+        _peakBreath = rd.breath;
     }
 
     private float DriftChance()
     {
-        return 0.20f + 0.06f * (GameState.Day - 1);
+        return 0.18f + 0.05f * (GameState.Day - 1);
     }
 
-    private IEnumerator RoundRoutine(int r)
+    private void OpenMenu()
     {
-        // Случайное событие: помехи сигнала (не в первом и не в последнем раунде).
-        if (r >= 1 && r <= 3 && _drifts < 2 && Random.value < DriftChance())
+        if (_ending) return;
+        if (_case.shutdown || _case.time <= 0)
+        {
+            StartCoroutine(EndRoutine());
+            return;
+        }
+
+        if (_turn >= 2 && _drifts < 2 && Random.value < DriftChance())
         {
             _drifts++;
-            yield return DriftEvent();
+            _case.calibration = Mathf.Max(0f, _case.calibration - 30f);
+            _noiseUntil = Time.time + 6f;
+            ui.Banner(Loc.T("SIGNAL DRIFT: calibration dropped", "ПОМЕХИ: калибровка сбита"), Amber);
         }
 
         _delay = 0f;
-        ui.SetRound(r, _roundQuestions.Count);
         ui.SetExpected(null);
         dialogueText.text = "";
         AnswerPanel.SetActive(false);
         QuestionPanel.SetActive(true);
-        ui.ShowQuestions(_roundQuestions[r], OnQuestionChosen);
+        _turnQs = InterrogationContent.PickTurn(_persona.pool, _asked, _turn == 0);
+        _turn++;
+        ui.ShowMenu(_turnQs, OnAction);
     }
 
-    private IEnumerator DriftEvent()
-    {
-        QuestionPanel.SetActive(false);
-        AnswerPanel.SetActive(false);
-
-        int hits = -1;
-        yield return ui.RunCalibration(6, 1.7f, h => hits = h);
-
-        if (hits >= 5)
-        {
-            _preciseNext = true;
-            ui.Banner(Loc.T("CALIBRATED: the next reading is exact", "КАЛИБРОВКА: следующее измерение точное"), Green);
-        }
-        else if (hits >= 3)
-        {
-            ui.Banner(Loc.T("Signal stabilized", "Сигнал стабилизирован"), Amber);
-        }
-        else
-        {
-            _unreliableNext = true;
-            ui.Banner(Loc.T("SIGNAL LOST: the next reading will be unreliable", "СИГНАЛ ПОТЕРЯН: следующее измерение ненадёжно"), Red);
-        }
-
-        yield return new WaitForSeconds(1.2f);
-    }
-
-    private void OnQuestionChosen(int index)
+    private void OnAction(ActionKind kind, int index)
     {
         if (source != null && buttonChooseSound != null) source.PlayOneShot(buttonChooseSound);
-        ui.LockQuestions();
-        StartCoroutine(AnswerRoutine(_roundQuestions[_round][index]));
+        ui.LockMenu();
+        switch (kind)
+        {
+            case ActionKind.Question:
+                _asked.Add(_turnQs[index]);
+                _case.questions++;
+                StartCoroutine(AskRoutine(_turnQs[index], null));
+                break;
+            case ActionKind.Ask:
+                FactDef f = _case.facts[index];
+                if (f.claims.Count > 0) _case.reasks++; else _case.factAsks++;
+                StartCoroutine(AskRoutine(_factQs[f.key], f));
+                break;
+            case ActionKind.Verify:
+                StartCoroutine(VerifyRoutine(_case.facts[index]));
+                break;
+            case ActionKind.Calibrate:
+                StartCoroutine(CalibrateRoutine());
+                break;
+            case ActionKind.Pressure:
+                StartCoroutine(PressureRoutine());
+                break;
+            case ActionKind.Verdict:
+                StartCoroutine(ShowFinalResult());
+                break;
+        }
     }
 
-    // ===================================================================
-    // Один вопрос: пауза -> реакция -> ответ -> измерение
-    // ===================================================================
-
-    private IEnumerator AnswerRoutine(QuestionDef q)
+    private void ApplyEffects(QuestionDef q)
     {
-        int round = _round;
-        dialogueText.text = "";
+        float a = q.intensity == 2 ? 14f : (q.intensity == 1 ? 7f : 0f);
+        if (q.type == Stimulus.Empathy)
+        {
+            _case.rapport += q.intensity == 2 ? 10f : 6f;
+            _case.agitation -= 5f;
+        }
+        else if (q.type == Stimulus.Fear || q.type == Stimulus.Moral)
+        {
+            _case.agitation += a;
+            _case.rapport -= q.intensity * 3f;
+        }
+        else if (q.type == Stimulus.Memory)
+        {
+            _case.agitation += a * 0.6f;
+            _case.rapport += 1f;
+        }
+        else if (q.IsFact) _case.rapport -= 1f;
+        _case.Clamp();
+    }
+
+    private IEnumerator AskRoutine(QuestionDef q, FactDef fact)
+    {
+        int chip = _case.Spend(q.IsFact ? "ASK" : "Q");
         QuestionPanel.SetActive(false);
         AnswerPanel.SetActive(true);
+        dialogueText.text = "";
 
-        Reading rd = _model.Roll(q, round, _unreliableNext, _preciseNext);
-        _unreliableNext = false;
+        if (!_baseSet)
+        {
+            _baseSet = true;
+            ui.SetBaseline(_livePulse, _livePupil, _liveSkin, _liveBreath);
+        }
+
+        ApplyEffects(q);
+        bool precise = _preciseNext || _guardDown;
+        Reading rd = _case.model.Roll(q, _case, precise);
+        if (_guardDown && rd.hidden != Anomaly.None && !rd.unreliable)
+        {
+            rd.anomaly = rd.hidden;
+            rd.hidden = Anomaly.None;
+        }
         _preciseNext = false;
+        _guardDown = false;
+        _case.calibration = Mathf.Max(0f, _case.calibration - Random.Range(7f, 13f));
 
-        // Прибор показывает, что сделало бы тело человека на такой вопрос.
         ui.SetExpected(q);
 
         yield return TypeLine(q.text, InterrogationUI.Detective, true);
         if (DialogueLog.Instance != null) DialogueLog.Instance.AddDetectiveMessage(q.text);
 
-        // Пауза перед ответом: шкала задержки растёт в реальном времени.
         ui.SetSpeaker(InterrogationUI.Suspect);
         float waited = 0f;
         int lastDots = -1;
@@ -278,11 +282,19 @@ public class DialogueSystem : MonoBehaviour
         }
         _delay = rd.latency;
 
-        // Тело реагирует в момент ответа.
-        TriggerReaction(rd.pulse, rd.pupil);
+        TriggerReaction(rd);
         if (rd.unreliable) _noiseUntil = Time.time + 9f;
 
-        string answer = _model.isReplicant ? q.replicantAnswer : q.humanAnswer;
+        string answer;
+        if (fact != null)
+        {
+            string claim = _case.model.Claim(fact);
+            fact.claims.Add(claim);
+            bool fluent = _case.model.fluent || !_case.model.isReplicant;
+            answer = fluent ? string.Format(fact.line, claim) : claim + ".";
+        }
+        else answer = _case.model.isReplicant ? q.replicantAnswer : q.humanAnswer;
+
         yield return TypeLine(answer, InterrogationUI.Suspect, false);
         if (DialogueLog.Instance != null) DialogueLog.Instance.AddSuspectMessage(answer);
 
@@ -296,30 +308,23 @@ public class DialogueSystem : MonoBehaviour
             }
         });
 
-        // Измерение: карточка в деле + запись в доказательства.
-        var result = new RoundResult { round = round, question = q, reading = rd };
-        _results.Add(result);
-        ui.ShowReading(round, q, rd);
-        ui.SetEvidence(round, rd.State);
+        _case.results.Add(new RoundResult { round = chip, question = q, reading = rd });
+        _case.SetChip(chip, rd.State);
+        ui.ShowReading(chip, q, rd);
 
-        MaybeSpawnMicroExpression(round, q, rd);
+        MaybeSpawnMicro(chip, q, rd);
 
         yield return WaitForClick();
         ui.HideMicro();
-
-        BeginRound(round + 1);
+        yield return AfterAction();
     }
 
-    /// <summary>
-    /// Микровыражение: на экране мелькает метка. Успеть кликнуть = подтвердить осечку.
-    /// Метка чаще появляется там, где осечка скрыта (тонкая), иногда это ложная тревога.
-    /// </summary>
-    private void MaybeSpawnMicroExpression(int round, QuestionDef q, Reading rd)
+    private void MaybeSpawnMicro(int chip, QuestionDef q, Reading rd)
     {
         float chance;
         bool real;
         if (rd.hidden != Anomaly.None) { chance = 0.85f; real = true; }
-        else if (rd.anomaly != Anomaly.None || (rd.unreliable && rd.hidden != Anomaly.None)) { chance = 0.55f; real = true; }
+        else if (rd.anomaly != Anomaly.None) { chance = 0.55f; real = true; }
         else { chance = 0.06f; real = false; }
 
         if (Random.value > chance) return;
@@ -333,19 +338,132 @@ public class DialogueSystem : MonoBehaviour
                 rd.confirmed = true;
                 rd.confirmedTell = rd.anomaly != Anomaly.None ? rd.anomaly : rd.hidden;
                 ui.FloatText(Loc.T("TELL CAPTURED: ", "ОСЕЧКА ПОЙМАНА: ") + InterrogationUI.AnomalyName(rd.confirmedTell), Red);
-                ui.SetEvidence(round, EvidenceState.Confirmed);
-                ui.ShowReading(round, q, rd);
+                _case.SetChip(chip, EvidenceState.Confirmed);
+                ui.ShowReading(chip, q, rd);
             }
             else
             {
-                ui.FloatText(Loc.T("NOTHING FOUND", "НИЧЕГО НЕ НАЙДЕНО"), new Color(0.65f, 0.7f, 0.76f));
+                _case.agitation += 6f;
+                _case.rapport -= 6f;
+                _case.Clamp();
+                ui.FloatText(Loc.T("NOTHING FOUND: suspect irritated", "НИЧЕГО НЕ НАЙДЕНО: подозреваемый раздражён"), new Color(0.65f, 0.7f, 0.76f));
             }
         });
     }
 
-    // ===================================================================
-    // Печать текста
-    // ===================================================================
+    private IEnumerator VerifyRoutine(FactDef f)
+    {
+        int chip = _case.Spend("VER");
+        _case.verifies++;
+        QuestionPanel.SetActive(false);
+        bool ok = false;
+        yield return ui.RunArchive(4, 1.4f, 5f, r => ok = r);
+
+        if (ok)
+        {
+            f.verified = true;
+            f.official = f.truth;
+            _case.SetChip(chip, EvidenceState.Normal);
+            ui.Banner(Loc.T("RECORD VERIFIED: ", "ЗАПИСЬ ПОДТВЕРЖДЕНА: ") + f.Label, Green);
+        }
+        else
+        {
+            f.locked = true;
+            if (_case.time > 0) _case.Spend("X");
+            _case.SetChip(chip, EvidenceState.Unreliable);
+            ui.Banner(Loc.T("ARCHIVE LOCKED: extra time lost", "АРХИВ ЗАБЛОКИРОВАН: потеряно время"), Red);
+        }
+        yield return new WaitForSeconds(1.2f);
+        yield return AfterAction();
+    }
+
+    private IEnumerator CalibrateRoutine()
+    {
+        int chip = _case.Spend("CAL");
+        _case.calibs++;
+        QuestionPanel.SetActive(false);
+        int hits = 0;
+        yield return ui.RunCalibration(6, 1.5f, h => hits = h);
+
+        if (hits >= 5)
+        {
+            _case.calibration = 100f;
+            _preciseNext = true;
+            _case.SetChip(chip, EvidenceState.Normal);
+            ui.Banner(Loc.T("CALIBRATED: the next reading is exact", "КАЛИБРОВКА: следующее измерение точное"), Green);
+        }
+        else if (hits >= 3)
+        {
+            _case.calibration = Mathf.Min(100f, _case.calibration + 45f);
+            _case.SetChip(chip, EvidenceState.Normal);
+            ui.Banner(Loc.T("Signal stabilized", "Сигнал стабилизирован"), Amber);
+        }
+        else
+        {
+            _case.calibration = Mathf.Max(0f, _case.calibration - 15f);
+            _noiseUntil = Time.time + 6f;
+            _case.SetChip(chip, EvidenceState.Unreliable);
+            ui.Banner(Loc.T("CALIBRATION FAILED: signal degraded", "КАЛИБРОВКА ПРОВАЛЕНА: сигнал хуже"), Red);
+        }
+        yield return new WaitForSeconds(1.2f);
+        yield return AfterAction();
+    }
+
+    private IEnumerator PressureRoutine()
+    {
+        int chip = _case.Spend("PRS");
+        _case.pressures++;
+        QuestionPanel.SetActive(false);
+        float frac = 0f;
+        yield return ui.RunPressure(5f, f => frac = f);
+
+        if (frac >= 0.6f)
+        {
+            _guardDown = true;
+            _case.agitation += 12f;
+            _case.SetChip(chip, EvidenceState.Normal);
+            ui.Banner(Loc.T("GUARD DOWN: next reading is exact and exposes hidden tells", "ЗАЩИТА ПРОБИТА: следующее измерение точное и вскроет скрытые осечки"), Green);
+        }
+        else
+        {
+            _case.agitation += 25f;
+            _case.rapport -= 15f;
+            _case.calibration -= 10f;
+            _case.SetChip(chip, EvidenceState.Unreliable);
+            ui.Banner(Loc.T("SUSPECT RESISTS: agitation up, trust down", "ПОДОЗРЕВАЕМЫЙ СОПРОТИВЛЯЕТСЯ: агитация выше, доверие ниже"), Red);
+        }
+        _case.Clamp();
+        yield return new WaitForSeconds(1.2f);
+        yield return AfterAction();
+    }
+
+    private IEnumerator AfterAction()
+    {
+        _case.agitation -= 3f;
+        _case.Clamp();
+        if (_case.agitation >= 99.5f) _case.shutdown = true;
+
+        if (!_case.disclosed && _case.rapport >= 70f && !_case.shutdown)
+        {
+            _case.disclosed = true;
+            _case.disclosedNote = _case.model.realNote;
+            ui.Banner(Loc.T("SUBJECT OPENS UP: medical note disclosed", "ПОДОЗРЕВАЕМЫЙ ОТКРЫЛСЯ: раскрыта медицинская заметка"), Green);
+            yield return new WaitForSeconds(1.2f);
+        }
+        OpenMenu();
+    }
+
+    private IEnumerator EndRoutine()
+    {
+        _ending = true;
+        QuestionPanel.SetActive(false);
+        if (_case.shutdown)
+            ui.Banner(Loc.T("SUBJECT SHUTS DOWN: interrogation over", "ПОДОЗРЕВАЕМЫЙ ЗАМКНУЛСЯ: допрос окончен"), Red);
+        else
+            ui.Banner(Loc.T("TIME IS UP: give your verdict", "ВРЕМЯ ВЫШЛО: вынесите вердикт"), Amber);
+        yield return new WaitForSeconds(2f);
+        yield return ShowFinalResult();
+    }
 
     private IEnumerator TypeLine(string fullText, int speaker, bool wait)
     {
@@ -386,35 +504,28 @@ public class DialogueSystem : MonoBehaviour
         if (ui != null) ui.SetWaiting(false);
     }
 
-    // ===================================================================
-    // Финал
-    // ===================================================================
-
     private IEnumerator ShowFinalResult()
     {
+        _ending = true;
+        QuestManager.Instance.CompleteStep(2);
         QuestionPanel.SetActive(false);
         statsPanel.SetActive(false);
         FinalChoicePanel.SetActive(false);
-        AnswerPanel.SetActive(false);            // пустое облако не висит
+        AnswerPanel.SetActive(false);
         dialogueText.text = "";
         if (finalStatsText != null) finalStatsText.text = "";
 
-        StartCoroutine(FinalAmbience());          // музыка и виньетка нарастают параллельно
+        StartCoroutine(FinalAmbience());
 
-        string endLine = PauseMenu.CurrentLanguage == PauseMenu.Language.English
-            ? "The interrogation is over..."
-            : "Допрос окончен...";
-
-        string verdictLine = PauseMenu.CurrentLanguage == PauseMenu.Language.English
-            ? "What is your final verdict?"
-            : "Каков твой окончательный вердикт?";
+        string endLine = Loc.T("The interrogation is over...", "Допрос окончен...");
+        string verdictLine = Loc.T("What is your final verdict?", "Каков твой окончательный вердикт?");
 
         yield return new WaitForSeconds(0.4f);
         AnswerPanel.SetActive(true);
         yield return TypeLine(endLine, -1, true);
         yield return new WaitForSeconds(0.3f);
 
-        ShowFinalSummary();
+        ui.SetEvidenceSummary(_case);
 
         yield return new WaitForSeconds(0.3f);
         yield return TypeLine(verdictLine, -1, true);
@@ -462,12 +573,6 @@ public class DialogueSystem : MonoBehaviour
         Ost.volume = targetVolume;
     }
 
-    private void ShowFinalSummary()
-    {
-        if (ui != null) ui.SetEvidenceSummary(_results);
-    }
-
-    /// <summary>Кнопка "Прослушать запись": прячет панель вердикта и переводит камеру на компьютер.</summary>
     public void EbalsaGryzno()
     {
         if (PcScreenSwitcher.Instance != null) PcScreenSwitcher.Instance.RequestVoice();
@@ -479,6 +584,7 @@ public class DialogueSystem : MonoBehaviour
     {
         iScHOICErEPLICANT = isReplicant;
         GameState.RecordVerdict(isReplicant, GameState.SuspectIsReplicant);
+        _case.Settle(GameState.SuspectIsReplicant == isReplicant);
         if (tapeButton != null) tapeButton.gameObject.SetActive(false);
         FinalChoicePanel.SetActive(false);
         AnswerPanel.SetActive(true);
@@ -509,7 +615,6 @@ public class DialogueSystem : MonoBehaviour
     }
 }
 
-// Классы ниже используют Connection (SQLite) и ASDSAD (журнал ответов).
 [System.Serializable]
 public class QuestionData
 {

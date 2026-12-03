@@ -79,6 +79,7 @@ public static class GameState
     public static bool SuspectIsReplicant;   // кто сегодня пришёл (ставит NpcChoiser, читает отчёт)
 
     private static DayReport _report;
+        public static List<ReportLine> ExtraLines = new List<ReportLine>();
 
     public static void ResetRun()
     {
@@ -102,7 +103,8 @@ public static class GameState
         VerdictCorrect = false;
         SuspectKilled = false;
         _report = null;
-        DBdata.Questions.Clear();   // журнал ответов каждого дня начинается с нуля
+        DBdata.Questions.Clear();
+        ExtraLines.Clear();   // журнал ответов каждого дня начинается с нуля
 
         // Страховка от софтлока: репликанта нельзя застрелить без патрона.
         if (Ammo < 1) Ammo = 1;
@@ -186,7 +188,7 @@ public static class GameState
                 r.Missed.Add(Loc.T("Replicant bonus not earned: the suspect was not eliminated",
                                    "Бонус за устранение не получен: репликант не был убит"));
         }
-
+foreach (ReportLine e in ExtraLines) r.Lines.Add(e);
         r.Lines.Add(new ReportLine(Loc.T("Department expenses", "Расходы отдела"), -DailyCost));
 
         int total = 0;

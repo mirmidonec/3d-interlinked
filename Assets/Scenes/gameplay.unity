@@ -12013,8 +12013,8 @@ MonoBehaviour:
   rotationAmount: 4
   zoomSpeed: 5
   tiltAmount: 2
-  walkBobSpeed: 14
-  walkBobAmount: 0.04
+  walkBobSpeed: 6
+  walkBobAmount: 2
   headbobEndTimer: 0
   currentInputRaw: {x: 0, y: 0}
   gravity: 30
