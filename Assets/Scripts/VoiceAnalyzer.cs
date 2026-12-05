@@ -128,6 +128,7 @@ public class VoiceAnalyzer : MonoBehaviour
 _truth = cf != null ? cf.model.voiceSynth : (GameState.SuspectIsReplicant ? 80f : 15f);
 _stress = cf != null ? cf.model.voiceStress : 20f;
 
+        _ideal = Random.Range(0.25f, 0.85f);
         float start;
         do { start = Random.value; } while (Mathf.Abs(start - _ideal) < 0.3f);
         _dial.Value01 = start;
@@ -197,7 +198,7 @@ _stress = cf != null ? cf.model.voiceStress : 20f;
 
     private void LockOn()
     {
-        float err = Mathf.Lerp(3f, 16f, Mathf.Clamp01(_elapsed / 20f));
+        float err = Mathf.Lerp(6f, 24f, Mathf.Clamp01(_elapsed / 15f));
 _truth = Mathf.Clamp(_truth + Random.Range(-err, err), 0f, 100f);
 _stress = Mathf.Clamp(_stress + Random.Range(-err, err), 0f, 100f);
         _locked = true;

@@ -32,7 +32,7 @@ public class CaseFile
         c.timeMax = c.time = Tuning.TimeBudget(day);
 
         FactDef err = null;
-        if (Random.value < 0.35f)
+        if (Random.value < 0.5f)
         {
             err = c.facts[Random.Range(0, c.facts.Count)];
             err.official = err.wrong[err.wrong.Length - 1];
@@ -95,14 +95,19 @@ public class CaseFile
         if (pressures >= 1) tools++;
         if (GameState.TapeAnalyzed) tools++;
 
+        int confirmed = 0;
+        foreach (RoundResult r in results) if (r.reading.confirmed) confirmed++;
+
         if (correct && good > 0)
-            GameState.ExtraLines.Add(new ReportLine(Loc.T("Contradictions cited", "Найдены противоречия"), 10 * Mathf.Min(good, 3)));
+            GameState.ExtraLines.Add(new ReportLine(Loc.T("Contradictions cited", "Найдены противоречия"), 15 * Mathf.Min(good, 3)));
+        if (correct && confirmed > 0)
+            GameState.ExtraLines.Add(new ReportLine(Loc.T("Tell confirmed", "Осечка подтверждена"), 15 * Mathf.Min(confirmed, 2)));
         if (bad > 0)
             GameState.ExtraLines.Add(new ReportLine(Loc.T("False accusations", "Ложные обвинения"), -15 * bad));
-        if (correct && tools >= 4)
+        if (correct && tools >= 5)
             GameState.ExtraLines.Add(new ReportLine(Loc.T("Thorough investigation", "Тщательное расследование"), 35));
         if (correct && time > 0)
-            GameState.ExtraLines.Add(new ReportLine(Loc.T("Time saved", "Сэкономлено время"), Mathf.Min(20, 4 * time)));
+            GameState.ExtraLines.Add(new ReportLine(Loc.T("Time saved", "Сэкономлено время"), Mathf.Min(12, 2 * time)));
         if (shutdown)
             GameState.ExtraLines.Add(new ReportLine(Loc.T("Procedure violation", "Нарушение процедуры"), -20));
         else if (agitation >= 85f)

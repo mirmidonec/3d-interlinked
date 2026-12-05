@@ -819,7 +819,7 @@ public class InterrogationUI : MonoBehaviour
         string w;
 
         Status(kn, dP, 5f, 16f, out c, out w);
-        SetMetric(_m[0], c, w, Mathf.RoundToInt(_sP) + "<size=42%> " + Loc.T("BPM", "УД/МИН") + "</size>", DeltaText(dP, "F0", 1.2f * nm, _eP));
+        SetMetric(_m[0], c, w, Mathf.RoundToInt(_sP) + "<size=42%> " + Loc.T("BPM", "УД/МИН") + "</size>", DeltaText(dP, "F0", 2.4f * nm, _eP));
         _m[0].value.transform.localScale = Vector3.one * (1f + 0.07f * beat);
         _ecg.bpm = _sP;
         _ecg.color = _drift ? Amber : Color.Lerp(Cyan, Amber, act * 0.7f);
@@ -827,7 +827,7 @@ public class InterrogationUI : MonoBehaviour
         _ecg.amplitude = 0.36f + 0.08f * act;
 
         Status(kn, dU, 0.025f, 0.09f, out c, out w);
-        SetMetric(_m[1], c, w, _sU.ToString("F2"), DeltaText(dU, "F2", 0.005f * nm, _eU));
+        SetMetric(_m[1], c, w, _sU.ToString("F2"), DeltaText(dU, "F2", 0.009f * nm, _eU));
         SetGauge(_m[1].gauge, Mathf.InverseLerp(PupilMin, PupilMax, _sU), kn ? Mathf.InverseLerp(PupilMin, PupilMax, _bU) : -1f,
             kn && _hasExp ? Mathf.InverseLerp(PupilMin, PupilMax, _bU + _eU) : -1f, c);
 
@@ -839,12 +839,12 @@ public class InterrogationUI : MonoBehaviour
         SetGauge(_m[2].gauge, _sD / DelayMax, -1f, -1f, dc);
 
         Status(kn, dK, 0.15f, 0.7f, out c, out w);
-        SetMetric(_m[3], c, w, _sK.ToString("F1") + "<size=42%> uS</size>", DeltaText(dK, "F1", 0.12f * nm, _eK));
+        SetMetric(_m[3], c, w, _sK.ToString("F1") + "<size=42%> uS</size>", DeltaText(dK, "F1", 0.25f * nm, _eK));
         SetGauge(_m[3].gauge, Mathf.InverseLerp(3f, 9f, _sK), kn ? Mathf.InverseLerp(3f, 9f, _bK) : -1f,
             kn && _hasExp ? Mathf.InverseLerp(3f, 9f, _bK + _eK) : -1f, c);
 
         Status(kn, dB, 0.8f, 2.5f, out c, out w);
-        SetMetric(_m[4], c, w, _sB.ToString("F0") + "<size=42%> " + Loc.T("br/min", "вд/мин") + "</size>", DeltaText(dB, "F1", 0.3f * nm, _eB));
+        SetMetric(_m[4], c, w, _sB.ToString("F0") + "<size=42%> " + Loc.T("br/min", "вд/мин") + "</size>", DeltaText(dB, "F1", 0.6f * nm, _eB));
         SetGauge(_m[4].gauge, Mathf.InverseLerp(10f, 26f, _sB), kn ? Mathf.InverseLerp(10f, 26f, _bB) : -1f,
             kn && _hasExp ? Mathf.InverseLerp(10f, 26f, _bB + _eB) : -1f, c);
 
@@ -1091,6 +1091,16 @@ public class InterrogationUI : MonoBehaviour
             _chipsRow.GetChild(i).gameObject.SetActive(false);
             Destroy(_chipsRow.GetChild(i).gameObject);
         }
+        var hlg = _chipsRow.GetComponent<HorizontalLayoutGroup>();
+        if (hlg != null) DestroyImmediate(hlg);
+        var grid = _chipsRow.GetComponent<GridLayoutGroup>();
+        if (grid == null) grid = _chipsRow.gameObject.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(50f, 44f);
+        grid.spacing = new Vector2(6f, 6f);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = 10;
+        float rowsH = Mathf.CeilToInt(total / 10f) * 50f;
+        UiFx.Layout(_chipsRow.gameObject, minH: rowsH, prefH: rowsH);
         _chipBg = new Image[total];
         _chipWord = new TMP_Text[total];
         for (int i = 0; i < total; i++)
@@ -1530,7 +1540,7 @@ public class InterrogationUI : MonoBehaviour
         _humanBtn = MakeBigButton(btnRow, Loc.T("HUMAN", "ЧЕЛОВЕК"), Loc.T("A living person", "Живой человек"),
             new Color(0.08f, 0.35f, 0.18f, 1f), new Color(0.16f, 0.62f, 0.32f, 1f));
 
-        _tapeBtn = MakeBigButton(_final, Loc.T("PLAY THE RECORDING", "ПРОСЛУШАТЬ ЗАПИСЬ"), null,
+        _tapeBtn = MakeBigButton(_final, Loc.T("ANALYZE VOICE  (-1 TIME)", "АНАЛИЗ ГОЛОСА  (-1 ВРЕМЯ)"), null,
             new Color(0.40f, 0.30f, 0.06f, 1f), new Color(0.75f, 0.56f, 0.12f, 1f));
         UiFx.Layout(_tapeBtn.gameObject, minH: 60f, prefH: 60f);
 
@@ -1712,7 +1722,8 @@ public class InterrogationUI : MonoBehaviour
             "7. Exact facts (age, district, floor, siblings, shift) are never wrong for an honest human. Years may be off by 1.\n" +
             "8. A LIAR repeats the same false fact every time, skin spikes, voice STRESS is high. A REPLICANT's memory drifts when asked again, voice SYNTH is high.\n" +
             "9. The dossier can hold a clerical error. CHECK the record before you flag it. False flags cost money.\n" +
-            "10. Low CALIBRATION widens the error bars; below 35% readings are unreliable. Agitation 100% ends the interrogation with a fine.",
+            "10. Low CALIBRATION widens the error bars; below 45% readings are unreliable. Agitation 100% ends the interrogation with a fine.\n" +
+            "11. If the medical note disclosed by the suspect contradicts the file, the file is forged: a REPLICANT.",
             "1. ЛЮДИ реагируют соразмерно вопросу: пульс, зрачок, кожа и дыхание растут вместе.\n" +
             "2. РЕПЛИКАНТЫ копируют пульс и зрачок, но КОЖА остаётся сухой, а ДЫХАНИЕ слишком ровным. Хорошие имитаторы подделывают и это.\n" +
             "3. ЗАДЕРЖКА больше 1.5 с это осечка, кроме случая, когда в деле ПСИХОТРАВМА, а вопрос про память.\n" +
@@ -1722,7 +1733,8 @@ public class InterrogationUI : MonoBehaviour
             "7. Точные факты (возраст, район, этаж, родные, смена) честный человек не путает. Стаж может отличаться на 1.\n" +
             "8. ЛГУН повторяет одну и ту же ложь, кожа скачет, СТРЕСС голоса высок. Память РЕПЛИКАНТА плывёт при повторном вопросе, СИНТЕЗ голоса высок.\n" +
             "9. В досье бывает ошибка клерка. ПРОВЕРЬ запись прежде чем отмечать. Ложные отметки стоят денег.\n" +
-            "10. Низкая КАЛИБРОВКА расширяет погрешность, ниже 35% измерения ненадёжны. Агитация 100% прерывает допрос со штрафом.");
+            "10. Низкая КАЛИБРОВКА расширяет погрешность, ниже 45% измерения ненадёжны. Агитация 100% прерывает допрос со штрафом.\n" +
+            "11. Если заметка, раскрытая подозреваемым, противоречит досье, досье подделано: РЕПЛИКАНТ.");
         UiFx.Layout(body.gameObject, minH: 500f);
     }
 }

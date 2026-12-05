@@ -25,7 +25,8 @@ public static class Tuning
         return i == 1 ? 0.5f : 1f;
     }
 
-    public static int TimeBudget(int day) { return Mathf.Max(7, 11 - day); }
+    public const float UnreliableBelow = 45f;
+    public static int TimeBudget(int day) { return Mathf.Max(12, 22 - 2 * day); }
 }
 
 public class FactDef
@@ -89,6 +90,7 @@ public class Reading
     public float pulse, pupil, skin, breath, latency, noise;
     public Anomaly anomaly, hidden, confirmedTell;
     public bool unreliable, precise, confirmed;
+    public bool genuine;
 
     public EvidenceState State
     {
@@ -175,6 +177,7 @@ public class SuspectModel
                     m.reactPulse = m.reactPupil = m.reactSkin = 0.30f;
                     m.reactBreath = 0.5f;
                     m.jitterPulse = 2f; m.jitterPupil = 0.012f;
+                    m.voiceSynth = Random.Range(30f, 58f);
                     m.voiceStress = Random.Range(5f, 25f);
                     break;
                 case Profile.Liar:
@@ -214,16 +217,15 @@ public class SuspectModel
                 case Profile.Mimic:
                     m.jitterPulse = 2f; m.jitterPupil = 0.012f;
                     m._skinFactor = Random.Range(0.55f, 0.85f);
-                    m.factDrift = 0.7f; m.tellChance = 0.10f; m.stressDrift = 1f; m.fluent = true;
+                    m.factDrift = 0.6f; m.tellChance = 0.10f; m.stressDrift = 1f; m.fluent = true;
                     m.voiceSynth = Random.Range(52f, 72f);
                     m.voiceStress = Random.Range(25f, 50f);
-                    if (Random.value < 0.5f)
-                        m.dossierNote = m.realNote = (Note)Random.Range(1, 4);
+                    if (Random.value < 0.7f) { m.dossierNote = (Note)Random.Range(1, 4); m.realNote = Note.None; }
                     break;
                 case Profile.Veteran:
                     m.jitterPulse = 1.5f; m.jitterPupil = 0.01f;
-                    m._skinFactor = Random.Range(0.15f, 0.30f);
-                    m.steadyBreath = true; m.factDrift = 0f; m.tellChance = 0.12f; m.stressDrift = 0f;
+                    m._skinFactor = Random.Range(0.40f, 0.65f);
+                    m.steadyBreath = false; m.factDrift = 0f; m.tellChance = 0.10f; m.stressDrift = 0f;
                     m.voiceSynth = Random.Range(82f, 96f);
                     m.voiceStress = Random.Range(5f, 25f);
                     break;
@@ -280,7 +282,7 @@ public class SuspectModel
             expSkin = Tuning.ExpectedSkin(I),
             expBreath = Tuning.ExpectedBreath(q.type, I),
             precise = precise,
-            unreliable = c.calibration < 35f && !precise
+            unreliable = c.calibration < Tuning.UnreliableBelow && !precise
         };
 
         if (!isReplicant) RollHuman(q, r, c);
@@ -289,10 +291,10 @@ public class SuspectModel
         float nm = precise ? 0.3f : Mathf.Lerp(0.6f, 3.2f, 1f - c.calibration / 100f);
         if (r.unreliable) nm = 4f;
         r.noise = nm;
-        r.pulse += Random.Range(-1.2f, 1.2f) * nm;
-        r.pupil += Random.Range(-0.005f, 0.005f) * nm;
-        r.skin += Random.Range(-0.12f, 0.12f) * nm;
-        r.breath += Random.Range(-0.3f, 0.3f) * nm;
+        r.pulse += Random.Range(-2.4f, 2.4f) * nm;
+        r.pupil += Random.Range(-0.009f, 0.009f) * nm;
+        r.skin += Random.Range(-0.25f, 0.25f) * nm;
+        r.breath += Random.Range(-0.6f, 0.6f) * nm;
 
         r.anomaly = Classify(r, I);
         if (r.anomaly != Anomaly.None) r.hidden = Anomaly.None;
@@ -304,10 +306,10 @@ public class SuspectModel
     {
         int I = q.intensity;
         float A = c.agitation / 100f;
-        float amp = 1f + A * 0.5f;
+        float amp = 1f + A * 0.7f;
         bool lie = q.IsFact && profile == Profile.Liar && q.factKey == lieKey;
 
-        r.latency = Random.Range(0.35f, 0.85f) + 0.15f * I + Mathf.Max(0f, (60f - c.rapport) / 60f) * 0.45f;
+        r.latency = Random.Range(0.35f, 0.85f) + 0.15f * I + Mathf.Max(0f, (60f - c.rapport) / 60f) * 0.9f;
         if (profile == Profile.Trauma && q.type == Stimulus.Memory && I >= 1)
             r.latency += Random.Range(1.0f, 1.8f);
 
@@ -327,7 +329,7 @@ public class SuspectModel
             r.pupil = Random.Range(0f, 0.02f);
             r.skin = Random.Range(0f, 0.15f);
             r.breath = Random.Range(-0.5f, 0.5f);
-            if ((profile == Profile.Nervous && Random.value < 0.4f) || (A > 0.65f && Random.value < 0.5f))
+            if ((profile == Profile.Nervous && Random.value < 0.4f) || (A > 0.45f && Random.value < 0.5f))
             {
                 r.pulse = Random.Range(9f, 13f);
                 r.pupil = Random.Range(0.07f, 0.10f);
@@ -355,7 +357,7 @@ public class SuspectModel
     private void RollReplicant(QuestionDef q, Reading r, CaseFile c)
     {
         int I = q.intensity;
-        r.latency = Random.Range(0.5f, 0.95f) + 0.10f * I + Mathf.Max(0f, (60f - c.rapport) / 60f) * 0.45f;
+        r.latency = Random.Range(0.5f, 0.95f) + 0.10f * I + Mathf.Max(0f, (60f - c.rapport) / 60f) * 0.9f;
 
         if (I == 0)
         {
@@ -373,9 +375,10 @@ public class SuspectModel
             r.breath = steadyBreath ? Random.Range(0f, 0.8f) : r.expBreath * k;
         }
 
-        if (Random.value >= tellChance) return;
+        if (Random.value >= tellChance + c.agitation / 100f * 0.4f) return;
+        r.genuine = true;
 
-        bool subtle = Random.value < 0.45f;
+        bool subtle = Random.value < (profile == Profile.Veteran || profile == Profile.Mimic ? 0.85f : 0.5f);
         Anomaly type;
         if (I == 0) type = Random.value < 0.6f ? Anomaly.Misfire : Anomaly.Lag;
         else

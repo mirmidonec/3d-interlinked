@@ -45,21 +45,21 @@ public static class GameState
     public const int TotalDays = 5;
     public const int MaxStrikes = 3;
 
-    public const int StartMoney = 150;
-    public const int StartAmmo = 3;
+    public const int StartMoney = 140;
+    public const int StartAmmo = 2;
     public const int StartCassettes = 1;
     public const int MaxAmmo = 12;
     public const int MaxCassettes = 5;
 
-    public const int RewardCorrect = 100;        // верный вердикт
-    public const int BonusTape = 30;             // верный вердикт + запись голоса проанализирована
+    public const int RewardCorrect = 80;        // верный вердикт
+    public const int BonusTape = 25;             // верный вердикт + запись голоса проанализирована
     public const int BonusKill = 25;             // репликант устранён
-    public const int PenaltyWrong = 40;          // ошибка / нет вердикта
-    public const int PenaltyInnocentKilled = 60; // убит человек
-    public const int DailyCost = 15;             // расходы отдела каждый день
+    public const int PenaltyWrong = 50;          // ошибка / нет вердикта
+    public const int PenaltyInnocentKilled = 80; // убит человек
+    public const int DailyCost = 30;             // расходы отдела каждый день
 
-    public const int AmmoPrice = 10;
-    public const int CassettePrice = 35;
+    public const int AmmoPrice = 20;
+    public const int CassettePrice = 45;
 
     // ===== Состояние забега =====
     public static int Day = 1;
@@ -232,15 +232,21 @@ private static void Shuffle<T>(IList<T> l)
 
 public static void GeneratePlan()
 {
-    int reps = Random.Range(1, TotalDays);
+    int reps = Random.Range(2, 4);
     var flags = new List<bool>();
     for (int i = 0; i < TotalDays; i++) flags.Add(i < reps);
     Shuffle(flags);
 
+    var hard = new List<Profile> { Profile.Mimic, Profile.Veteran };
+    var easy = new List<Profile> { Profile.Smooth, Profile.Glitchy };
+    Shuffle(hard);
+    Shuffle(easy);
+    var rep = new List<Profile> { hard[0], easy[0] };
+    if (reps >= 3) rep.Add(hard[1]);
+    rep.Sort((x, y) => ((int)x).CompareTo((int)y));
+
     var hum = new List<Profile> { Profile.Calm, Profile.Nervous, Profile.Stoic, Profile.Liar, Profile.Trauma, Profile.BetaBlock };
-    var rep = new List<Profile> { Profile.Smooth, Profile.Glitchy, Profile.Mimic, Profile.Veteran };
     Shuffle(hum);
-    Shuffle(rep);
 
     PlanReplicant = new bool[TotalDays];
     PlanProfile = new Profile[TotalDays];
@@ -252,6 +258,5 @@ public static void GeneratePlan()
         PlanProfile[i] = flags[i] ? rep[r++] : hum[h++];
         PlanPersona[i] = Random.Range(0, 2);
     }
-    Debug.Log("[TestPlan] " + string.Join(", ", System.Array.ConvertAll(PlanProfile, p => p.ToString())));
 }
 }

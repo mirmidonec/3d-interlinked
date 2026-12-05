@@ -48,6 +48,7 @@ public class DialogueSystem : MonoBehaviour
     private QuestionDef[] _turnQs;
     private int _turn, _drifts;
     private bool _preciseNext, _guardDown, _baseSet, _ending;
+    private bool _voiceSpent;
 
     private bool isTyping;
     private bool isWaitingForClick;
@@ -120,7 +121,7 @@ public class DialogueSystem : MonoBehaviour
         float js = (Mathf.PerlinNoise(t * 0.5f, _seed + 7f) - 0.5f) * 0.3f;
         float jb = (Mathf.PerlinNoise(t * 0.4f, _seed + 11f) - 0.5f) * (m.steadyBreath ? 0.1f : 1.2f);
 
-        bool unrel = t < _noiseUntil || _case.calibration < 35f;
+        bool unrel = t < _noiseUntil || _case.calibration < Tuning.UnreliableBelow;
         float nm = Mathf.Lerp(0.3f, 1.6f, 1f - _case.calibration / 100f);
         float np = unrel ? (Mathf.PerlinNoise(t * 5f, _seed + 9f) - 0.5f) * 14f : 0f;
         float nu = unrel ? (Mathf.PerlinNoise(t * 4f, _seed + 13f) - 0.5f) * 0.10f : 0f;
@@ -170,6 +171,9 @@ public class DialogueSystem : MonoBehaviour
             ui.Banner(Loc.T("SIGNAL DRIFT: calibration dropped", "ПОМЕХИ: калибровка сбита"), Amber);
         }
 
+        if (_case.time == 1 && GameState.TapeLoaded && !_voiceSpent)
+            ui.Banner(Loc.T("LAST TIME UNIT: keep it for voice analysis", "ПОСЛЕДНЯЯ ЕДИНИЦА ВРЕМЕНИ: оставьте на анализ голоса"), Amber);
+
         _delay = 0f;
         ui.SetExpected(null);
         dialogueText.text = "";
@@ -213,16 +217,16 @@ public class DialogueSystem : MonoBehaviour
 
     private void ApplyEffects(QuestionDef q)
     {
-        float a = q.intensity == 2 ? 14f : (q.intensity == 1 ? 7f : 0f);
+        float a = q.intensity == 2 ? 18f : (q.intensity == 1 ? 9f : 0f);
         if (q.type == Stimulus.Empathy)
         {
-            _case.rapport += q.intensity == 2 ? 10f : 6f;
-            _case.agitation -= 5f;
+            _case.rapport += q.intensity == 2 ? 16f : 10f;
+            _case.agitation -= 8f;
         }
         else if (q.type == Stimulus.Fear || q.type == Stimulus.Moral)
         {
             _case.agitation += a;
-            _case.rapport -= q.intensity * 3f;
+            _case.rapport -= q.intensity * 4f;
         }
         else if (q.type == Stimulus.Memory)
         {
@@ -230,6 +234,11 @@ public class DialogueSystem : MonoBehaviour
             _case.rapport += 1f;
         }
         else if (q.IsFact) _case.rapport -= 1f;
+        else
+        {
+            _case.agitation -= 6f;
+            _case.rapport += 4f;
+        }
         _case.Clamp();
     }
 
@@ -256,7 +265,7 @@ public class DialogueSystem : MonoBehaviour
         }
         _preciseNext = false;
         _guardDown = false;
-        _case.calibration = Mathf.Max(0f, _case.calibration - Random.Range(7f, 13f));
+        _case.calibration = Mathf.Max(0f, _case.calibration - (q.intensity == 0 ? Random.Range(5f, 8f) : Random.Range(14f, 20f)));
 
         ui.SetExpected(q);
 
@@ -319,30 +328,27 @@ public class DialogueSystem : MonoBehaviour
 
     private void MaybeSpawnMicro(int chip, QuestionDef q, Reading rd)
     {
-        float chance;
-        bool real;
-        if (rd.hidden != Anomaly.None) { chance = 0.85f; real = true; }
-        else if (rd.anomaly != Anomaly.None) { chance = 0.55f; real = true; }
-        else { chance = 0.06f; real = false; }
-
+        bool real = rd.genuine && rd.anomaly != Anomaly.None;
+        float chance = real ? 0.7f : (rd.anomaly != Anomaly.None ? 0.6f : 0.3f);
         if (Random.value > chance) return;
 
-        ui.ShowMicro(3.2f, clicked =>
+        ui.ShowMicro(2.2f, clicked =>
         {
             if (!clicked) return;
 
             if (real && !rd.confirmed)
             {
                 rd.confirmed = true;
-                rd.confirmedTell = rd.anomaly != Anomaly.None ? rd.anomaly : rd.hidden;
+                rd.confirmedTell = rd.anomaly;
                 ui.FloatText(Loc.T("TELL CAPTURED: ", "ОСЕЧКА ПОЙМАНА: ") + InterrogationUI.AnomalyName(rd.confirmedTell), Red);
                 _case.SetChip(chip, EvidenceState.Confirmed);
                 ui.ShowReading(chip, q, rd);
             }
             else
             {
-                _case.agitation += 6f;
-                _case.rapport -= 6f;
+                _case.agitation += 12f;
+                _case.rapport -= 12f;
+                _case.calibration -= 12f;
                 _case.Clamp();
                 ui.FloatText(Loc.T("NOTHING FOUND: suspect irritated", "НИЧЕГО НЕ НАЙДЕНО: подозреваемый раздражён"), new Color(0.65f, 0.7f, 0.76f));
             }
@@ -381,7 +387,7 @@ public class DialogueSystem : MonoBehaviour
         _case.calibs++;
         QuestionPanel.SetActive(false);
         int hits = 0;
-        yield return ui.RunCalibration(6, 1.5f, h => hits = h);
+        yield return ui.RunCalibration(6, Mathf.Max(0.85f, 1.5f - 0.15f * (GameState.Day - 1)), h => hits = h);
 
         if (hits >= 5)
         {
@@ -419,6 +425,7 @@ public class DialogueSystem : MonoBehaviour
         {
             _guardDown = true;
             _case.agitation += 12f;
+            _case.calibration -= 8f;
             _case.SetChip(chip, EvidenceState.Normal);
             ui.Banner(Loc.T("GUARD DOWN: next reading is exact and exposes hidden tells", "ЗАЩИТА ПРОБИТА: следующее измерение точное и вскроет скрытые осечки"), Green);
         }
@@ -437,11 +444,11 @@ public class DialogueSystem : MonoBehaviour
 
     private IEnumerator AfterAction()
     {
-        _case.agitation -= 3f;
+        _case.agitation -= 2f;
         _case.Clamp();
         if (_case.agitation >= 99.5f) _case.shutdown = true;
 
-        if (!_case.disclosed && _case.rapport >= 70f && !_case.shutdown)
+        if (!_case.disclosed && _case.rapport >= 60f && !_case.shutdown)
         {
             _case.disclosed = true;
             _case.disclosedNote = _case.model.realNote;
@@ -532,6 +539,7 @@ public class DialogueSystem : MonoBehaviour
         if (tapeButton != null)
         {
             tapeButton.gameObject.SetActive(GameState.TapeLoaded);
+            tapeButton.interactable = _voiceSpent || _case.time >= 1;
             tapeButton.onClick.RemoveAllListeners();
             tapeButton.onClick.AddListener(EbalsaGryzno);
         }
@@ -573,6 +581,8 @@ public class DialogueSystem : MonoBehaviour
 
     public void EbalsaGryzno()
     {
+        if (!_voiceSpent && _case.time < 1) return;
+        if (!_voiceSpent) { _voiceSpent = true; _case.Spend("VOX"); }
         if (PcScreenSwitcher.Instance != null) PcScreenSwitcher.Instance.RequestVoice();
         FinalChoicePanel.SetActive(false);
         StartCoroutine(tranz.TransitionToTarget());
