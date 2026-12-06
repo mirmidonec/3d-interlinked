@@ -32,7 +32,7 @@ public class FocusBrackets : MonoBehaviour
     {
         var canvas = gameObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 90;
+        canvas.sortingOrder = -100;
         _canvasRt = (RectTransform)transform;
 
         _tl = MakeCorner(true);
@@ -74,8 +74,9 @@ public class FocusBrackets : MonoBehaviour
     private void LateUpdate()
     {
         Camera cam = Camera.main;
-        bool show = _target != null && _target.enabled && _target.gameObject.activeInHierarchy && cam != null
-                    && !PauseMenu.IsPaused && !CameraTranzition.InPC && !CameraTranzition.InTransition;
+       bool show = _target != null && _target.enabled && _target.gameObject.activeInHierarchy && cam != null
+            && Cursor.lockState == CursorLockMode.Locked
+            && !PauseMenu.IsPaused && !CameraTranzition.InPC && !CameraTranzition.InTransition;
 
         Rect want = default;
         if (show) show = TryGetRect(cam, _target.bounds, out want);
