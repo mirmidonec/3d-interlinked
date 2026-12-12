@@ -95,6 +95,7 @@ public class CaseFile
         if (pressures >= 1) tools++;
         if (GameState.TapeAnalyzed) tools++;
 
+        if (correct && good > 0) Achievements.Add("paper_trail", good);
         int confirmed = 0;
         foreach (RoundResult r in results) if (r.reading.confirmed) confirmed++;
 

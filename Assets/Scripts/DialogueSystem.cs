@@ -339,6 +339,7 @@ public class DialogueSystem : MonoBehaviour
             if (real && !rd.confirmed)
             {
                 rd.confirmed = true;
+                Achievements.Add("sharp_eye");
                 rd.confirmedTell = rd.anomaly;
                 ui.FloatText(Loc.T("TELL CAPTURED: ", "ОСЕЧКА ПОЙМАНА: ") + InterrogationUI.AnomalyName(rd.confirmedTell), Red);
                 _case.SetChip(chip, EvidenceState.Confirmed);
@@ -366,6 +367,7 @@ public class DialogueSystem : MonoBehaviour
         if (ok)
         {
             f.verified = true;
+            Achievements.Add("record_keeper");
             f.official = f.truth;
             _case.SetChip(chip, EvidenceState.Normal);
             ui.Banner(Loc.T("RECORD VERIFIED: ", "ЗАПИСЬ ПОДТВЕРЖДЕНА: ") + f.Label, Green);
@@ -446,7 +448,7 @@ public class DialogueSystem : MonoBehaviour
     {
         _case.agitation -= 2f;
         _case.Clamp();
-        if (_case.agitation >= 99.5f) _case.shutdown = true;
+        if (_case.agitation >= 99.5f) { _case.shutdown = true; Achievements.Unlock("gone_quiet"); }
 
         if (!_case.disclosed && _case.rapport >= 60f && !_case.shutdown)
         {

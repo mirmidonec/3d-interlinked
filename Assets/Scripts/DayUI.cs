@@ -283,6 +283,7 @@ public class DayUI : MonoBehaviour
             // Туториал: после интро и после того, как плашка дня погасла
             if (TutorialUI.ShouldShow(alwaysShowTutorial))
                 yield return RunTutorial();
+            AchievementsUI.ShowHint();
         }
     }
 
@@ -1078,6 +1079,8 @@ public class DayUI : MonoBehaviour
         Stretch(slide);
         Image handle = UiFx.Img(slide, "Handle", UiFx.Rounded(4), new Color(1f, 1f, 1f, 0.35f), true);
         handle.raycastTarget = true;
+        handle.rectTransform.offsetMin = Vector2.zero;
+        handle.rectTransform.offsetMax = Vector2.zero;
 
         Scrollbar sb = sbRt.gameObject.AddComponent<Scrollbar>();
         sb.handleRect = handle.rectTransform;

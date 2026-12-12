@@ -16,6 +16,7 @@ public class Thermos : Interactable
 
     public override void OnInteract()
     {
+        Achievements.Add("coffee_addict");
         if (PauseMenu.CurrentLanguage == PauseMenu.Language.English)
         {
             Message = "Warm coffee, as usual";

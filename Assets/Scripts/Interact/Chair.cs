@@ -69,6 +69,7 @@ public class Chair : Interactable
 
     public override void OnInteractAlt()
     {
+        if (Player == null) Achievements.Unlock("wrong_seat");
         if (Player == null)
         {
             if (PauseMenu.CurrentLanguage == PauseMenu.Language.English)

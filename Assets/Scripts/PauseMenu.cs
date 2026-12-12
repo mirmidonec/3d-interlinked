@@ -162,6 +162,7 @@ public class PauseMenu : MonoBehaviour
             if (_open && !_busy) CloseImmediate();
             return;
         }
+        if (AchievementsUI.IsOpen) return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (_open) Close();
@@ -379,6 +380,10 @@ public class PauseMenu : MonoBehaviour
         Image div = UiFx.Img(panel, "Divider", null, new Color(1f, 1f, 1f, 0.08f));
         UiFx.Layout(div.gameObject, minH: 2f, prefH: 2f);
 
+        TMP_Text achLabel;
+        Button ach = MakeButton(panel, new Color(0.16f, 0.15f, 0.15f, 1f), new Color(0.28f, 0.34f, 0.37f, 1f), out achLabel);
+        achLabel.gameObject.AddComponent<AchButtonLabel>();
+        ach.onClick.AddListener(AchievementsUI.Open);
         Button restart = MakeButton(panel, new Color(0.16f, 0.15f, 0.15f, 1f), new Color(0.28f, 0.34f, 0.37f, 1f), out _restartLabel);
         restart.onClick.AddListener(OnRestart);
         Button exit = MakeButton(panel, new Color(0.30f, 0.12f, 0.12f, 1f), new Color(0.55f, 0.18f, 0.18f, 1f), out _exitLabel);

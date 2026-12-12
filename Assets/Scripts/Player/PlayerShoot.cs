@@ -189,6 +189,7 @@ private IEnumerator EscapeIfEmpty()
 
     private void PlayEmptyClick()
     {
+        Achievements.Unlock("dry_fire");
         if (_emptyClip != null && _audioSource != null)
         {
             _audioSource.PlayOneShot(_emptyClip);

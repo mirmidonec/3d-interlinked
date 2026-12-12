@@ -205,6 +205,7 @@ _stress = Mathf.Clamp(_stress + Random.Range(-err, err), 0f, 100f);
         _reveal = 0f;
         _flashT = 0f;
         GameState.TapeAnalyzed = true;
+        Achievements.Add("golden_ear");
         if (audioSource != null && lockClip != null)
             audioSource.PlayOneShot(lockClip);
     }

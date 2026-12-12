@@ -307,6 +307,7 @@ private void OnPlayerCaught()
 
         isDead = true;
         GameState.SuspectKilled = true;
+        if (GameState.SuspectIsReplicant) Achievements.Add("hired_gun"); else Achievements.Unlock("wrong_man");
         animator.SetBool("isWalking", false);
         animator.SetTrigger("die");
         footSource.PlayOneShot(dying);

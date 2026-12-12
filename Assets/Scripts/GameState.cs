@@ -139,6 +139,7 @@ public static class GameState
     {
         if (!CanBuyCassette) return false;
         Money -= CassettePrice;
+        Achievements.Add("tape_hoarder");
         Cassettes++;
         return true;
     }
@@ -162,6 +163,7 @@ public static class GameState
         if (r.Correct)
         {
             CorrectCount++;
+            Achievements.Unlock("first_verdict");
             r.Lines.Add(new ReportLine(Loc.T("Correct verdict", "Верный вердикт"), RewardCorrect));
             if (TapeAnalyzed)
                 r.Lines.Add(new ReportLine(Loc.T("Voice analysis bonus", "Бонус: анализ голоса"), BonusTape));
@@ -203,6 +205,8 @@ foreach (ReportLine e in ExtraLines) r.Lines.Add(e);
         r.OutOfMoney = Money <= 0;
         r.GameOver = r.OutOfStrikes || r.OutOfMoney;
         r.RunComplete = !r.GameOver && Day >= TotalDays;
+        if (r.RunComplete) { Achievements.Unlock("case_closed"); if (Strikes == 0) Achievements.Unlock("clean_sheet"); }
+        if (Money >= 400) Achievements.Unlock("fat_wallet");
 
         _report = r;
         return r;
