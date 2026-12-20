@@ -38,7 +38,7 @@ public static class UiFx
 
         var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
         tex.wrapMode = TextureWrapMode.Clamp;
-        tex.filterMode = FilterMode.Bilinear;
+        tex.filterMode = FilterMode.Point;
         tex.hideFlags = HideFlags.HideAndDontSave;
 
         var px = new Color[size * size];
@@ -58,6 +58,8 @@ public static class UiFx
     /// <summary>Скруглённый прямоугольник, использовать с Image.Type.Sliced.</summary>
     public static Sprite Rounded(int radius = 16)
     {
+        // Harder corners read like molded PS1-era hardware instead of a modern pill UI.
+        radius = Mathf.Clamp(radius, 3, 9);
         int border = radius + 2;
         int size = border * 2 + 2;
         float half = size * 0.5f;
