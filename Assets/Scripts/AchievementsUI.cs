@@ -31,12 +31,12 @@ public class AchievementsUI : MonoBehaviour
         go.AddComponent<AchievementsUI>();
     }
 
-    private static readonly Color PanelC = new Color(0.075f, 0.09f, 0.115f, 0.99f);
-    private static readonly Color RowOn = new Color(0.13f, 0.155f, 0.19f, 1f);
-    private static readonly Color RowOff = new Color(0.10f, 0.118f, 0.145f, 1f);
-    private static readonly Color TextMain = new Color(0.78f, 0.83f, 0.875f);
-    private static readonly Color TextDim = new Color(0.56f, 0.60f, 0.63f);
-    private static readonly Color Accent = new Color(0.35f, 0.65f, 0.82f);
+    private static readonly Color PanelC = new Color(0.035f, 0.05f, 0.06f, 0.985f);
+    private static readonly Color RowOn = new Color(0.12f, 0.17f, 0.16f, 1f);
+    private static readonly Color RowOff = new Color(0.075f, 0.095f, 0.10f, 1f);
+    private static readonly Color TextMain = new Color(0.91f, 0.89f, 0.80f);
+    private static readonly Color TextDim = new Color(0.57f, 0.62f, 0.60f);
+    private static readonly Color Accent = new Color(0.40f, 0.76f, 0.67f);
     private static readonly Color TileOff = new Color(0.17f, 0.19f, 0.23f, 1f);
 
     private class IconView
@@ -299,7 +299,8 @@ public class AchievementsUI : MonoBehaviour
 
         Vector2 mid = new Vector2(0.5f, 0.5f);
         RectTransform panel = UiFx.Rect("Panel", _listRoot);
-        UiFx.Anchor(panel, mid, mid, Vector2.zero, new Vector2(1080f, 860f));
+        UiFx.Anchor(panel, mid, mid, Vector2.zero, new Vector2(0f, 0f));
+        panel.anchorMin = new Vector2(0.16f, 0.10f); panel.anchorMax = new Vector2(0.84f, 0.90f); panel.offsetMin = Vector2.zero; panel.offsetMax = Vector2.zero;
         UiFx.Panel(panel, PanelC, 10);
 
         TMP_Text title = UiFx.Text(panel, "Title", 34, TextAlignmentOptions.TopLeft, Color.white, font);
@@ -307,14 +308,14 @@ public class AchievementsUI : MonoBehaviour
         title.fontStyle = FontStyles.Bold;
         title.characterSpacing = 4f;
         title.enableWordWrapping = false;
-        Place(title.rectTransform, 40f, 26f, 600f, 48f);
+        UiFx.Anchor(title.rectTransform, new Vector2(0f,1f), new Vector2(0f,1f), new Vector2(34f,-24f), new Vector2(600f,48f));
 
         _countText = UiFx.Text(panel, "Count", 21, TextAlignmentOptions.TopLeft, TextDim, font);
         _countText.enableWordWrapping = false;
-        Place(_countText.rectTransform, 40f, 80f, 700f, 30f);
+        UiFx.Anchor(_countText.rectTransform, new Vector2(0f,1f), new Vector2(0f,1f), new Vector2(34f,-76f), new Vector2(700f,28f));
 
         RectTransform bar = UiFx.Rect("Bar", panel);
-        Place(bar, 40f, 118f, 1000f, 10f);
+        UiFx.Anchor(bar, new Vector2(0f,1f), new Vector2(1f,1f), new Vector2(34f,-118f), new Vector2(-34f,-128f));
         UiFx.Panel(bar, new Color(1f, 1f, 1f, 0.08f), 3);
         _barFill = UiFx.Img(bar, "Fill", UiFx.Rounded(3), Accent, true);
         _barFill.rectTransform.anchorMin = Vector2.zero;
@@ -327,7 +328,7 @@ public class AchievementsUI : MonoBehaviour
         close.onClick.AddListener(CloseList);
 
         RectTransform scrollRt = UiFx.Rect("Scroll", panel);
-        Place(scrollRt, 28f, 148f, 1024f, 692f);
+        UiFx.Anchor(scrollRt, Vector2.zero, Vector2.one, new Vector2(24f,24f), new Vector2(-24f,-150f));
         var catcher = scrollRt.gameObject.AddComponent<Image>();
         catcher.color = new Color(0f, 0f, 0f, 0f);
         catcher.raycastTarget = true;
