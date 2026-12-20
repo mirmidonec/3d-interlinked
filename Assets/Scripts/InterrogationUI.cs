@@ -1281,7 +1281,7 @@ public class InterrogationUI : MonoBehaviour
         TMP_Text num=UiFx.Text(plate,"Number",21,TextAlignmentOptions.Center,Cyan,font); num.fontStyle=FontStyles.Bold; num.text=(index+1).ToString("00"); UiFx.Stretch(num.rectTransform);
         RectTransform copy=UiFx.Rect("Copy",rt); var v=copy.gameObject.AddComponent<VerticalLayoutGroup>(); v.spacing=1f; v.childAlignment=TextAnchor.MiddleLeft; v.childControlWidth=v.childControlHeight=true; v.childForceExpandWidth=true; v.childForceExpandHeight=false; UiFx.Layout(copy.gameObject,flexW:1f,minW:0f);
         TMP_Text tag=UiFx.Text(copy,"Context",11,TextAlignmentOptions.MidlineLeft,TextDim,font); tag.characterSpacing=1.2f; tag.enableWordWrapping=false; UiFx.Layout(tag.gameObject,minH:16f,prefH:16f); _qTags[index]=tag;
-        TMP_Text label=UiFx.Text(copy,"Question",17,TextAlignmentOptions.MidlineLeft,TextMain,font); label.fontStyle=FontStyles.Bold; label.enableWordWrapping=true; UiFx.Layout(label.gameObject,flexH:1f,minH:26f); _qLabels[index]=label;
+        TMP_Text label=UiFx.Text(copy,"Question",17,TextAlignmentOptions.MidlineLeft,TextMain,font); label.fontStyle=FontStyles.Bold; label.enableWordWrapping=true; UiFx.Layout(label.gameObject,minH:26f); _qLabels[index]=label;
         Image edge=UiFx.Img(rt,"Edge",UiFx.Rounded(2),new Color(Cyan.r,Cyan.g,Cyan.b,0.75f),true); UiFx.Layout(edge.gameObject,3f,26f,3f,26f);
         int captured=index; btn.onClick.AddListener(()=>Act(ActionKind.Question,captured)); rt.gameObject.AddComponent<UiButtonFx>(); return btn;
     }
