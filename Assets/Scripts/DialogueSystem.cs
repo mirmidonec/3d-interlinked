@@ -60,9 +60,9 @@ public class DialogueSystem : MonoBehaviour
 
     private Vignette vignette;
 
-    private static readonly Color Green = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color Amber = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color Red = new Color(1f, 0.42f, 0.42f);
+    private static readonly Color Green = new Color(0.68f, 0.82f, 0.57f);
+    private static readonly Color Amber = new Color(0.89f, 0.70f, 0.43f);
+    private static readonly Color Red = new Color(0.86f, 0.39f, 0.38f);
 
     private void Awake()
     {
