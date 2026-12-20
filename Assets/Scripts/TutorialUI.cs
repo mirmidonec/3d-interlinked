@@ -57,13 +57,13 @@ public class TutorialUI : MonoBehaviour
         public bool invert;
     }
 
-    private static readonly Color Accent = new Color(0.25f, 0.85f, 1f);
-    private static readonly Color Green = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color Red = new Color(1f, 0.42f, 0.42f);
-    private static readonly Color Amber = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color PanelBg = new Color(0.03f, 0.05f, 0.08f, 0.96f);
-    private static readonly Color TextMain = new Color(0.90f, 0.93f, 0.96f);
-    private static readonly Color TextDim = new Color(0.55f, 0.60f, 0.67f);
+    private static readonly Color Accent = new Color(0.40f, 0.76f, 0.67f);
+    private static readonly Color Green = new Color(0.68f, 0.82f, 0.57f);
+    private static readonly Color Red = new Color(0.86f, 0.39f, 0.38f);
+    private static readonly Color Amber = new Color(0.89f, 0.70f, 0.43f);
+    private static readonly Color PanelBg = new Color(0.035f, 0.045f, 0.06f, 0.97f);
+    private static readonly Color TextMain = new Color(0.91f, 0.89f, 0.80f);
+    private static readonly Color TextDim = new Color(0.57f, 0.62f, 0.60f);
 
     private static readonly float[][] Sig =
     {
@@ -956,7 +956,8 @@ public class TutorialUI : MonoBehaviour
     private void BuildCard()
     {
         _card = UiFx.Rect("Card", _canvasRt);
-        UiFx.Anchor(_card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(1020f, 0f));
+        UiFx.Anchor(_card, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 30f), new Vector2(0f, 0f));
+        _card.anchorMin = new Vector2(0.16f, 0f); _card.anchorMax = new Vector2(0.84f, 0f); _card.offsetMin = new Vector2(0f, 30f); _card.offsetMax = new Vector2(0f, 0f);
         UiFx.Panel(_card, PanelBg, 26);
         _cardGroup = _card.gameObject.AddComponent<CanvasGroup>();
 
