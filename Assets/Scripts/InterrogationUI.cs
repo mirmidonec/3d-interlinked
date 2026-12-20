@@ -17,18 +17,18 @@ public class InterrogationUI : MonoBehaviour
 
     private const float PupilMin = 0.30f, PupilMax = 0.85f, DelayMax = 3.5f;
 
-    private static readonly Color Cyan = new Color(0.25f, 0.85f, 1f);
-    private static readonly Color Orange = new Color(1f, 0.55f, 0.35f);
-    private static readonly Color Green = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color Red = new Color(1f, 0.42f, 0.42f);
-    private static readonly Color Amber = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color Violet = new Color(0.72f, 0.55f, 1f);
-    private static readonly Color PanelBg = new Color(0.03f, 0.05f, 0.08f, 0.90f);
-    private static readonly Color TextMain = new Color(0.90f, 0.93f, 0.96f);
-    private static readonly Color TextDim = new Color(0.55f, 0.60f, 0.67f);
-    private static readonly Color CardBg = new Color(1f, 1f, 1f, 0.045f);
-    private static readonly Color BtnN = new Color(0.14f, 0.20f, 0.27f, 1f);
-    private static readonly Color BtnH = new Color(0.24f, 0.45f, 0.58f, 1f);
+    private static readonly Color Cyan = new Color(0.48f, 0.84f, 0.76f);
+    private static readonly Color Orange = new Color(0.86f, 0.61f, 0.43f);
+    private static readonly Color Green = new Color(0.72f, 0.85f, 0.61f);
+    private static readonly Color Red = new Color(0.89f, 0.48f, 0.45f);
+    private static readonly Color Amber = new Color(0.90f, 0.74f, 0.47f);
+    private static readonly Color Violet = new Color(0.70f, 0.63f, 0.83f);
+    private static readonly Color PanelBg = new Color(0.035f, 0.045f, 0.075f, 0.96f);
+    private static readonly Color TextMain = new Color(0.88f, 0.87f, 0.79f);
+    private static readonly Color TextDim = new Color(0.57f, 0.61f, 0.65f);
+    private static readonly Color CardBg = new Color(0.68f, 0.75f, 0.78f, 0.055f);
+    private static readonly Color BtnN = new Color(0.13f, 0.17f, 0.23f, 1f);
+    private static readonly Color BtnH = new Color(0.24f, 0.39f, 0.40f, 1f);
 
     private DialogueSystem _ds;
     private CaseFile _c;
@@ -1613,7 +1613,7 @@ public class InterrogationUI : MonoBehaviour
 
         RectTransform banner = UiFx.Rect("Banner", _canvasRt);
         UiFx.Anchor(banner, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -50f), new Vector2(900f, 70f));
-        UiFx.Panel(banner, new Color(0.03f, 0.05f, 0.08f, 0.96f), 22);
+        UiFx.Panel(banner, new Color(0.035f, 0.045f, 0.075f, 0.985f), 22);
         _bannerText = UiFx.Text(banner, "Text", 22, TextAlignmentOptions.Center, Amber, font);
         _bannerText.fontStyle = FontStyles.Bold;
         UiFx.Stretch(_bannerText.rectTransform, 20f, 20f, 0f, 0f);

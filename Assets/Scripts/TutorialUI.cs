@@ -57,13 +57,13 @@ public class TutorialUI : MonoBehaviour
         public bool invert;
     }
 
-    private static readonly Color Accent = new Color(0.25f, 0.85f, 1f);
-    private static readonly Color Green = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color Red = new Color(1f, 0.42f, 0.42f);
-    private static readonly Color Amber = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color PanelBg = new Color(0.03f, 0.05f, 0.08f, 0.96f);
-    private static readonly Color TextMain = new Color(0.90f, 0.93f, 0.96f);
-    private static readonly Color TextDim = new Color(0.55f, 0.60f, 0.67f);
+    private static readonly Color Accent = new Color(0.48f, 0.84f, 0.76f);
+    private static readonly Color Green = new Color(0.72f, 0.85f, 0.61f);
+    private static readonly Color Red = new Color(0.89f, 0.48f, 0.45f);
+    private static readonly Color Amber = new Color(0.90f, 0.74f, 0.47f);
+    private static readonly Color PanelBg = new Color(0.035f, 0.045f, 0.075f, 0.985f);
+    private static readonly Color TextMain = new Color(0.88f, 0.87f, 0.79f);
+    private static readonly Color TextDim = new Color(0.57f, 0.61f, 0.65f);
 
     private static readonly float[][] Sig =
     {

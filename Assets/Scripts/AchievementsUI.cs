@@ -31,13 +31,13 @@ public class AchievementsUI : MonoBehaviour
         go.AddComponent<AchievementsUI>();
     }
 
-    private static readonly Color PanelC = new Color(0.075f, 0.09f, 0.115f, 0.99f);
-    private static readonly Color RowOn = new Color(0.13f, 0.155f, 0.19f, 1f);
-    private static readonly Color RowOff = new Color(0.10f, 0.118f, 0.145f, 1f);
-    private static readonly Color TextMain = new Color(0.78f, 0.83f, 0.875f);
-    private static readonly Color TextDim = new Color(0.56f, 0.60f, 0.63f);
-    private static readonly Color Accent = new Color(0.35f, 0.65f, 0.82f);
-    private static readonly Color TileOff = new Color(0.17f, 0.19f, 0.23f, 1f);
+    private static readonly Color PanelC = new Color(0.035f, 0.045f, 0.075f, 0.99f);
+    private static readonly Color RowOn = new Color(0.12f, 0.15f, 0.19f, 1f);
+    private static readonly Color RowOff = new Color(0.085f, 0.105f, 0.145f, 1f);
+    private static readonly Color TextMain = new Color(0.88f, 0.87f, 0.79f);
+    private static readonly Color TextDim = new Color(0.57f, 0.61f, 0.65f);
+    private static readonly Color Accent = new Color(0.48f, 0.84f, 0.76f);
+    private static readonly Color TileOff = new Color(0.15f, 0.18f, 0.22f, 1f);
 
     private class IconView
     {

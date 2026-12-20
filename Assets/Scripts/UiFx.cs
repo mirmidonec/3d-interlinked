@@ -38,7 +38,7 @@ public static class UiFx
 
         var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
         tex.wrapMode = TextureWrapMode.Clamp;
-        tex.filterMode = FilterMode.Bilinear;
+        tex.filterMode = FilterMode.Point;
         tex.hideFlags = HideFlags.HideAndDontSave;
 
         var px = new Color[size * size];

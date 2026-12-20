@@ -28,11 +28,11 @@ public class PauseMenu : MonoBehaviour
     private const float SensMin = 0.05f;
     private const float SensMax = 2f;
 
-    private static readonly Color Accent = new Color(0.45f, 0.78f, 0.86f);
-    private static readonly Color PanelBg = new Color(0.065f, 0.062f, 0.07f, 0.97f);
-    private static readonly Color TextDim = new Color(0.62f, 0.61f, 0.60f);
-    private static readonly Color TextMain = new Color(0.93f, 0.92f, 0.89f);
-    private static readonly Color WarnC = new Color(1f, 0.55f, 0.45f);
+    private static readonly Color Accent = new Color(0.48f, 0.84f, 0.76f);
+    private static readonly Color PanelBg = new Color(0.035f, 0.045f, 0.075f, 0.985f);
+    private static readonly Color TextDim = new Color(0.57f, 0.61f, 0.65f);
+    private static readonly Color TextMain = new Color(0.88f, 0.87f, 0.79f);
+    private static readonly Color WarnC = new Color(0.89f, 0.48f, 0.45f);
 
     private float _volume;
     private float _sens;

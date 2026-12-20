@@ -5,9 +5,9 @@ using UnityEngine.UI;
 /// <summary>Плавное увеличение при наведении и "вдавливание" при нажатии. Вешается на кнопки.</summary>
 public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
-    public float hoverScale = 1.04f;
-    public float pressScale = 0.96f;
-    public float speed = 16f;
+    public float hoverScale = 1.025f;
+    public float pressScale = 0.975f;
+    public float speed = 20f;
 
     private bool _hover;
     private bool _down;

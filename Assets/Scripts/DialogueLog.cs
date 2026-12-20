@@ -18,13 +18,13 @@ public class DialogueLog : MonoBehaviour
 
     [Header("Colors")]
     [SerializeField] private Color detectiveColor =
-        new Color(0.25f, 0.85f, 1f);
+        new Color(0.48f, 0.84f, 0.76f);
 
     [SerializeField] private Color suspectColor =
-        new Color(1f, 0.55f, 0.35f);
+        new Color(0.86f, 0.61f, 0.43f);
 
     [SerializeField] private Color systemColor =
-        new Color(0.65f, 0.68f, 0.72f);
+        new Color(0.57f, 0.61f, 0.65f);
 
     [Header("Keyboard Scroll")]
     [SerializeField] private float scrollSpeed = 350f;

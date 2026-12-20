@@ -21,7 +21,7 @@ public class DayUI : MonoBehaviour
     [Header("Look")]
     [Tooltip("Тот же TMP-шрифт, что и в остальной игре (должен содержать кириллицу)")]
     [SerializeField] private TMP_FontAsset font;
-    [SerializeField] private Color accent = new Color(0.25f, 0.85f, 1f);
+    [SerializeField] private Color accent = new Color(0.48f, 0.84f, 0.76f);
 
     [Header("Tutorial")]
     [Tooltip("Показывать туториал при каждом старте дня 1 (удобно для тестов). Иначе только один раз.")]
@@ -47,14 +47,14 @@ public class DayUI : MonoBehaviour
     private const string Amber = "#FFC857";
     private const string Dim = "#7F8A96";
 
-    private static readonly Color GreenC = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color RedC = new Color(1f, 0.42f, 0.42f);
-    private static readonly Color AmberC = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color PanelBg = new Color(0.03f, 0.05f, 0.08f, 0.82f);
-    private static readonly Color RowBg = new Color(0.08f, 0.11f, 0.15f, 0.95f);
-    private static readonly Color TextMain = new Color(0.90f, 0.93f, 0.96f);
-    private static readonly Color TextDim = new Color(0.55f, 0.60f, 0.67f);
-    private static readonly Color Overlay = new Color(0.02f, 0.03f, 0.05f, 0.97f);
+    private static readonly Color GreenC = new Color(0.72f, 0.85f, 0.61f);
+    private static readonly Color RedC = new Color(0.89f, 0.48f, 0.45f);
+    private static readonly Color AmberC = new Color(0.90f, 0.74f, 0.47f);
+    private static readonly Color PanelBg = new Color(0.035f, 0.045f, 0.075f, 0.94f);
+    private static readonly Color RowBg = new Color(0.105f, 0.125f, 0.17f, 0.98f);
+    private static readonly Color TextMain = new Color(0.88f, 0.87f, 0.79f);
+    private static readonly Color TextDim = new Color(0.57f, 0.61f, 0.65f);
+    private static readonly Color Overlay = new Color(0.018f, 0.025f, 0.045f, 0.985f);
     private static readonly Color PipOff = new Color(1f, 1f, 1f, 0.12f);
 
     private Canvas _canvas;
@@ -1335,7 +1335,7 @@ public class DayUI : MonoBehaviour
 
         ColorBlock c = btn.colors;
         c.normalColor = new Color(0.16f, 0.20f, 0.26f, 1f);
-        c.highlightedColor = new Color(0.24f, 0.45f, 0.58f, 1f);
+        c.highlightedColor = new Color(0.24f, 0.39f, 0.40f, 1f);
         c.pressedColor = new Color(0.15f, 0.32f, 0.42f, 1f);
         c.selectedColor = c.normalColor;
         c.disabledColor = new Color(0.10f, 0.11f, 0.13f, 0.7f);
