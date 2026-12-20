@@ -28,11 +28,11 @@ public class PauseMenu : MonoBehaviour
     private const float SensMin = 0.05f;
     private const float SensMax = 2f;
 
-    private static readonly Color Accent = new Color(0.45f, 0.78f, 0.86f);
-    private static readonly Color PanelBg = new Color(0.065f, 0.062f, 0.07f, 0.97f);
-    private static readonly Color TextDim = new Color(0.62f, 0.61f, 0.60f);
-    private static readonly Color TextMain = new Color(0.93f, 0.92f, 0.89f);
-    private static readonly Color WarnC = new Color(1f, 0.55f, 0.45f);
+    private static readonly Color Accent = new Color(0.40f, 0.76f, 0.67f);
+    private static readonly Color PanelBg = new Color(0.035f, 0.045f, 0.055f, 0.98f);
+    private static readonly Color TextDim = new Color(0.58f, 0.62f, 0.60f);
+    private static readonly Color TextMain = new Color(0.91f, 0.89f, 0.80f);
+    private static readonly Color WarnC = new Color(0.86f, 0.40f, 0.36f);
 
     private float _volume;
     private float _sens;
@@ -326,84 +326,30 @@ public class PauseMenu : MonoBehaviour
     {
         _built = true;
         _font = DayUI.Instance != null ? DayUI.Instance.Font : null;
-
         _root = new GameObject("PauseCanvas");
-        var canvas = _root.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 200;
-        var scaler = _root.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
-        _root.AddComponent<GraphicRaycaster>();
-        _rootGroup = _root.AddComponent<CanvasGroup>();
-        RectTransform rootRt = (RectTransform)_root.transform;
-
-        Image dim = UiFx.Img(rootRt, "Dim", null, new Color(0.02f, 0.02f, 0.03f, 0.78f));
-        dim.raycastTarget = true;
-        UiFx.Stretch(dim.rectTransform);
-        Image vig = UiFx.Img(rootRt, "Vignette", UiFx.Vignette(), new Color(0f, 0f, 0f, 0.55f));
-        UiFx.Stretch(vig.rectTransform);
-
-        RectTransform panel = UiFx.Rect("Panel", rootRt);
-        Vector2 mid = new Vector2(0.5f, 0.5f);
-        UiFx.Anchor(panel, mid, mid, Vector2.zero, new Vector2(600f, 0f));
-       // UiFx.Card(panel, PanelBg, 24);
-        _panelGroup = panel.gameObject.AddComponent<CanvasGroup>();
-
-        var v = panel.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.padding = new RectOffset(44, 44, 34, 30);
-        v.spacing = 18f;
-        v.childAlignment = TextAnchor.UpperCenter;
-        v.childControlWidth = true;
-        v.childControlHeight = true;
-        v.childForceExpandWidth = true;
-        v.childForceExpandHeight = false;
-        var fit = panel.gameObject.AddComponent<ContentSizeFitter>();
-        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        TMP_Text title = UiFx.Text(panel, "Title", 56, TextAlignmentOptions.Center, Color.white, _font);
-        title.text = Loc.T("PAUSED", "ПАУЗА");
-        title.fontStyle = FontStyles.Bold;
-        title.characterSpacing = 10f;
-        title.enableWordWrapping = false;
-        UiFx.Layout(title.gameObject, minH: 76f, prefH: 76f);
-
-        Image line = UiFx.Img(panel, "Line", null, new Color(Accent.r, Accent.g, Accent.b, 0.55f));
-        UiFx.Layout(line.gameObject, minH: 3f, prefH: 3f);
-
-        _sensSlider = MakeSliderRow(panel, Loc.T("MOUSE SENSITIVITY", "ЧУВСТВИТЕЛЬНОСТЬ МЫШИ"), SensMin, SensMax, _sens, out _sensValue);
-        _sensSlider.onValueChanged.AddListener(OnSens);
-        _volSlider = MakeSliderRow(panel, Loc.T("VOLUME", "ГРОМКОСТЬ"), 0f, 1f, _volume, out _volumeValue);
-        _volSlider.onValueChanged.AddListener(OnVolume);
-
-        Image div = UiFx.Img(panel, "Divider", null, new Color(1f, 1f, 1f, 0.08f));
-        UiFx.Layout(div.gameObject, minH: 2f, prefH: 2f);
-
-        TMP_Text achLabel;
-        Button ach = MakeButton(panel, new Color(0.16f, 0.15f, 0.15f, 1f), new Color(0.28f, 0.34f, 0.37f, 1f), out achLabel);
-        achLabel.gameObject.AddComponent<AchButtonLabel>();
-        ach.onClick.AddListener(AchievementsUI.Open);
-        Button restart = MakeButton(panel, new Color(0.16f, 0.15f, 0.15f, 1f), new Color(0.28f, 0.34f, 0.37f, 1f), out _restartLabel);
-        restart.onClick.AddListener(OnRestart);
-        Button exit = MakeButton(panel, new Color(0.30f, 0.12f, 0.12f, 1f), new Color(0.55f, 0.18f, 0.18f, 1f), out _exitLabel);
-        exit.onClick.AddListener(OnExit);
-
-        TMP_Text hint = UiFx.Text(panel, "Hint", 18, TextAlignmentOptions.Center, TextDim, _font);
-        hint.text = Loc.T("[Esc] resume", "[Esc] продолжить");
-        hint.characterSpacing = 2f;
-        UiFx.Layout(hint.gameObject, minH: 26f, prefH: 26f);
-
-        Image black = UiFx.Img(rootRt, "Black", null, Color.black);
-        black.raycastTarget = true;
-        UiFx.Stretch(black.rectTransform);
-        _blackGroup = black.gameObject.AddComponent<CanvasGroup>();
-        _blackGroup.alpha = 0f;
-        _blackGroup.blocksRaycasts = false;
-        _blackGroup.interactable = false;
-
-        RefreshControls();
-        UpdateLabels();
+        var canvas = _root.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 200;
+        var scaler = _root.AddComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920,1080); scaler.matchWidthOrHeight = 0.5f;
+        _root.AddComponent<GraphicRaycaster>(); _rootGroup = _root.AddComponent<CanvasGroup>(); RectTransform rootRt=(RectTransform)_root.transform;
+        Image dim=UiFx.Img(rootRt,"Dim",null,new Color(0.012f,0.02f,0.025f,0.82f)); dim.raycastTarget=true; UiFx.Stretch(dim.rectTransform);
+        Image vig=UiFx.Img(rootRt,"Vignette",UiFx.Vignette(),new Color(0f,0f,0f,0.60f)); UiFx.Stretch(vig.rectTransform);
+        RectTransform panel=UiFx.Rect("PauseTerminal",rootRt);
+        UiFx.Anchor(panel,new Vector2(0.5f,0.5f),new Vector2(0.5f,0.5f),Vector2.zero,new Vector2(640f,0f));
+        UiFx.Panel(panel,PanelBg,12); _panelGroup=panel.gameObject.AddComponent<CanvasGroup>();
+        var v=panel.gameObject.AddComponent<VerticalLayoutGroup>(); v.padding=new RectOffset(34,34,28,26); v.spacing=13f; v.childAlignment=TextAnchor.UpperCenter; v.childControlWidth=v.childControlHeight=true; v.childForceExpandWidth=true; v.childForceExpandHeight=false;
+        var fit=panel.gameObject.AddComponent<ContentSizeFitter>(); fit.verticalFit=ContentSizeFitter.FitMode.PreferredSize;
+        TMP_Text eyebrow=UiFx.Text(panel,"Eyebrow",13,TextAlignmentOptions.Center,TextDim,_font); eyebrow.text=Loc.T("INTERLINKED  /  FIELD TERMINAL","INTERLINKED  /  ПОЛЕВОЙ ТЕРМИНАЛ"); eyebrow.characterSpacing=3f; UiFx.Layout(eyebrow.gameObject,minH:20f,prefH:20f);
+        TMP_Text title=UiFx.Text(panel,"Title",48,TextAlignmentOptions.Center,TextMain,_font); title.text=Loc.T("PAUSED","ПАУЗА"); title.fontStyle=FontStyles.Bold; title.characterSpacing=7f; title.enableWordWrapping=false; UiFx.Layout(title.gameObject,minH:64f,prefH:64f);
+        Image line=UiFx.Img(panel,"Line",null,new Color(Accent.r,Accent.g,Accent.b,0.52f)); UiFx.Layout(line.gameObject,minH:2f,prefH:2f);
+        _sensSlider=MakeSliderRow(panel,Loc.T("MOUSE SENSITIVITY","ЧУВСТВИТЕЛЬНОСТЬ МЫШИ"),SensMin,SensMax,_sens,out _sensValue); _sensSlider.onValueChanged.AddListener(OnSens);
+        _volSlider=MakeSliderRow(panel,Loc.T("MASTER VOLUME","ОБЩАЯ ГРОМКОСТЬ"),0f,1f,_volume,out _volumeValue); _volSlider.onValueChanged.AddListener(OnVolume);
+        Image div=UiFx.Img(panel,"Divider",null,new Color(1f,1f,1f,0.10f)); UiFx.Layout(div.gameObject,minH:1f,prefH:1f);
+        TMP_Text section=UiFx.Text(panel,"Section",12,TextAlignmentOptions.MidlineLeft,TextDim,_font); section.text=Loc.T("SESSION","СЕАНС"); section.characterSpacing=2.5f; UiFx.Layout(section.gameObject,minH:18f,prefH:18f);
+        TMP_Text achLabel; Button ach=MakeButton(panel,new Color(0.13f,0.20f,0.19f,1f),new Color(0.22f,0.37f,0.32f,1f),out achLabel); achLabel.gameObject.AddComponent<AchButtonLabel>(); ach.onClick.AddListener(AchievementsUI.Open);
+        Button restart=MakeButton(panel,new Color(0.13f,0.16f,0.16f,1f),new Color(0.23f,0.30f,0.28f,1f),out _restartLabel); restart.onClick.AddListener(OnRestart);
+        Button exit=MakeButton(panel,new Color(0.29f,0.12f,0.12f,1f),new Color(0.48f,0.19f,0.17f,1f),out _exitLabel); exit.onClick.AddListener(OnExit);
+        TMP_Text hint=UiFx.Text(panel,"Hint",13,TextAlignmentOptions.Center,TextDim,_font); hint.text=Loc.T("[ESC]  RETURN TO THE INTERVIEW","[ESC]  ВЕРНУТЬСЯ К ДОПРОСУ"); hint.characterSpacing=2f; UiFx.Layout(hint.gameObject,minH:22f,prefH:22f);
+        Image black=UiFx.Img(rootRt,"Black",null,Color.black); black.raycastTarget=true; UiFx.Stretch(black.rectTransform); _blackGroup=black.gameObject.AddComponent<CanvasGroup>(); _blackGroup.alpha=0f; _blackGroup.blocksRaycasts=false; _blackGroup.interactable=false;
+        RefreshControls(); UpdateLabels();
     }
 
     private Slider MakeSliderRow(Transform parent, string label, float min, float max, float value, out TMP_Text valueText)
