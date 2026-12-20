@@ -10,7 +10,7 @@ public class UiPanelAnim : MonoBehaviour
 {
     public Vector2 slideFrom = Vector2.zero;
     public float scaleFrom = 1f;
-    public float duration = 0.35f;
+    public float duration = 0.30f;
     public float delay = 0f;
 
     private RectTransform _rt;
