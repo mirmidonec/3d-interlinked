@@ -1032,7 +1032,7 @@ public class InterrogationUI : MonoBehaviour
         desk.text = Loc.T("FIELD UNIT  /  INTERVIEW RECORD","ПОЛЕВОЙ ОТДЕЛ  /  ПРОТОКОЛ ДОПРОСА"); desk.characterSpacing = 2f;
         UiFx.Layout(desk.gameObject,minH:22f,prefH:22f);
         _caseP = VPanel(_left,"CaseOverview",16,16,14,14,9f);
-        UiFx.Panel(_caseP,new Color(0.075f,0.095f,0.09f,0.94f),10); UiFx.Layout(_caseP.gameObject,minH:250f,prefH:280f,flexH:1f);
+        UiFx.Panel(_caseP,new Color(0.075f,0.095f,0.09f,0.94f),10); UiFx.Layout(_caseP.gameObject,minH:250f,prefH:280f);
         RectTransform head = Row(_caseP,32f);
         _caseTitle = UiFx.Text(head,"CaseTitle",20,TextAlignmentOptions.MidlineLeft,Cyan,font); _caseTitle.characterSpacing=2f; UiFx.Layout(_caseTitle.gameObject,flexW:1f);
         _timeText = UiFx.Text(head,"Time",20,TextAlignmentOptions.MidlineRight,TextMain,font); _timeText.fontStyle=FontStyles.Bold; UiFx.Layout(_timeText.gameObject,145f,28f,145f,28f);
@@ -1041,10 +1041,10 @@ public class InterrogationUI : MonoBehaviour
         _bAg=MakeBar(_caseP,Loc.T("TENSION","НАПРЯЖЕНИЕ")); _bRp=MakeBar(_caseP,Loc.T("RAPPORT","КОНТАКТ")); _bCal=MakeBar(_caseP,Loc.T("SIGNAL QUALITY","КАЧЕСТВО СИГНАЛА"));
         Image div=UiFx.Img(_caseP,"Divider",null,new Color(Cyan.r,Cyan.g,Cyan.b,0.18f)); UiFx.Layout(div.gameObject,minH:1f,prefH:1f);
         _hint=UiFx.Text(_caseP,"FieldNote",16,TextAlignmentOptions.TopLeft,TextMain,font); _hint.text=Loc.T("No readings yet. Listen first; the numbers can wait.","Пока нет показаний. Сначала слушайте — цифры подождут."); UiFx.Layout(_hint.gameObject,minH:42f);
-        _dossP=VPanel(_left,"Dossier",14,14,14,14,7f); UiFx.Panel(_dossP,new Color(0.045f,0.055f,0.065f,0.97f),10); UiFx.Layout(_dossP.gameObject,minH:280f,flexH:2f);
+        _dossP=VPanel(_left,"Dossier",14,14,14,14,7f); UiFx.Panel(_dossP,new Color(0.045f,0.055f,0.065f,0.97f),10); UiFx.Layout(_dossP.gameObject,minH:280f);
         RectTransform dh=Row(_dossP,28f); TMP_Text dt=UiFx.Text(dh,"Title",19,TextAlignmentOptions.MidlineLeft,Cyan,font); dt.text=Loc.T("THE DOSSIER","ЛИЧНОЕ ДЕЛО"); dt.characterSpacing=2f; UiFx.Layout(dt.gameObject,flexW:1f);
         TMP_Text dk=UiFx.Text(dh,"Keys",11,TextAlignmentOptions.MidlineRight,TextDim,font); dk.text=Loc.T("RECORD / STATEMENT","ЗАПИСЬ / ПОКАЗАНИЯ"); UiFx.Layout(dk.gameObject,minW:150f,prefW:150f);
-        _rowsRoot=UiFx.Rect("Records",_dossP); var rv=_rowsRoot.gameObject.AddComponent<VerticalLayoutGroup>(); rv.spacing=5f; rv.childControlWidth=rv.childControlHeight=true; rv.childForceExpandWidth=true; rv.childForceExpandHeight=false; UiFx.Layout(_rowsRoot.gameObject,flexH:1f,minH:150f);
+        _rowsRoot=UiFx.Rect("Records",_dossP); var rv=_rowsRoot.gameObject.AddComponent<VerticalLayoutGroup>(); rv.spacing=5f; rv.childControlWidth=rv.childControlHeight=true; rv.childForceExpandWidth=true; rv.childForceExpandHeight=false; UiFx.Layout(_rowsRoot.gameObject,minH:150f);
         _noteText=UiFx.Text(_dossP,"PersonalNote",14,TextAlignmentOptions.TopLeft,Amber,font); UiFx.Layout(_noteText.gameObject,minH:32f);
     }
 
