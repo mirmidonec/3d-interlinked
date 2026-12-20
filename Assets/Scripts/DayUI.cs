@@ -47,14 +47,14 @@ public class DayUI : MonoBehaviour
     private const string Amber = "#FFC857";
     private const string Dim = "#7F8A96";
 
-    private static readonly Color GreenC = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color RedC = new Color(1f, 0.42f, 0.42f);
-    private static readonly Color AmberC = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color PanelBg = new Color(0.03f, 0.05f, 0.08f, 0.82f);
-    private static readonly Color RowBg = new Color(0.08f, 0.11f, 0.15f, 0.95f);
-    private static readonly Color TextMain = new Color(0.90f, 0.93f, 0.96f);
-    private static readonly Color TextDim = new Color(0.55f, 0.60f, 0.67f);
-    private static readonly Color Overlay = new Color(0.02f, 0.03f, 0.05f, 0.97f);
+    private static readonly Color GreenC = new Color(0.68f, 0.82f, 0.57f);
+    private static readonly Color RedC = new Color(0.86f, 0.39f, 0.38f);
+    private static readonly Color AmberC = new Color(0.89f, 0.70f, 0.43f);
+    private static readonly Color PanelBg = new Color(0.035f, 0.045f, 0.06f, 0.94f);
+    private static readonly Color RowBg = new Color(0.12f, 0.15f, 0.15f, 0.96f);
+    private static readonly Color TextMain = new Color(0.91f, 0.89f, 0.80f);
+    private static readonly Color TextDim = new Color(0.57f, 0.62f, 0.60f);
+    private static readonly Color Overlay = new Color(0.018f, 0.025f, 0.03f, 0.985f);
     private static readonly Color PipOff = new Color(1f, 1f, 1f, 0.12f);
 
     private Canvas _canvas;
@@ -843,8 +843,8 @@ public class DayUI : MonoBehaviour
     {
         _hudRoot = NewRect("Hud", _canvas.transform);
         _hudRoot.anchorMin = _hudRoot.anchorMax = _hudRoot.pivot = new Vector2(0f, 1f);
-        _hudRoot.anchoredPosition = new Vector2(40f, -40f);
-        _hudRoot.sizeDelta = new Vector2(440f, 0f);
+        _hudRoot.anchoredPosition = new Vector2(28f, -28f);
+        _hudRoot.sizeDelta = new Vector2(420f, 0f);
 
         _hudGroup = _hudRoot.gameObject.AddComponent<CanvasGroup>();
         _hudGroup.alpha = 0f;
@@ -1301,19 +1301,19 @@ public class DayUI : MonoBehaviour
     private RectTransform MakeColumn(Transform parent, float width)
     {
         RectTransform rt = NewRect("Column", parent);
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.sizeDelta = new Vector2(width, 0f);
-
+        rt.anchorMin = new Vector2(0.17f, 0.10f);
+        rt.anchorMax = new Vector2(0.83f, 0.90f);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
         var v = rt.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.spacing = 22f;
+        v.padding = new RectOffset(28, 28, 24, 24);
+        v.spacing = 16f;
         v.childAlignment = TextAnchor.MiddleCenter;
         v.childControlWidth = true;
         v.childControlHeight = true;
         v.childForceExpandWidth = true;
         v.childForceExpandHeight = false;
-
-        var fit = rt.gameObject.AddComponent<ContentSizeFitter>();
-        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        UiFx.Panel(rt, new Color(0.025f, 0.035f, 0.04f, 0.96f), 14);
         return rt;
     }
 
@@ -1334,9 +1334,9 @@ public class DayUI : MonoBehaviour
         btn.targetGraphic = img;
 
         ColorBlock c = btn.colors;
-        c.normalColor = new Color(0.16f, 0.20f, 0.26f, 1f);
-        c.highlightedColor = new Color(0.24f, 0.45f, 0.58f, 1f);
-        c.pressedColor = new Color(0.15f, 0.32f, 0.42f, 1f);
+        c.normalColor = new Color(0.14f, 0.19f, 0.19f, 1f);
+        c.highlightedColor = new Color(0.25f, 0.39f, 0.35f, 1f);
+        c.pressedColor = new Color(0.19f, 0.29f, 0.26f, 1f);
         c.selectedColor = c.normalColor;
         c.disabledColor = new Color(0.10f, 0.11f, 0.13f, 0.7f);
         btn.colors = c;
