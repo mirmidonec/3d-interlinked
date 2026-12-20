@@ -18,13 +18,13 @@ public class DialogueLog : MonoBehaviour
 
     [Header("Colors")]
     [SerializeField] private Color detectiveColor =
-        new Color(0.25f, 0.85f, 1f);
+        new Color(0.40f, 0.76f, 0.67f);
 
     [SerializeField] private Color suspectColor =
-        new Color(1f, 0.55f, 0.35f);
+        new Color(0.88f, 0.54f, 0.38f);
 
     [SerializeField] private Color systemColor =
-        new Color(0.65f, 0.68f, 0.72f);
+        new Color(0.58f, 0.62f, 0.60f);
 
     [Header("Keyboard Scroll")]
     [SerializeField] private float scrollSpeed = 350f;
@@ -133,9 +133,9 @@ public class DialogueLog : MonoBehaviour
         string hex = ColorUtility.ToHtmlStringRGB(color);
 
         string formatted =
-            $"<color=#{hex}><b>{Escape(speaker)}</b></color>\n" +
-            $"<color=#E6E8EB>{Escape(message)}</color>\n" +
-            $"<color=#454B55>────────────────────────</color>\n";
+            $"<size=78%><color=#{hex}>●  <b>{Escape(speaker)}</b></color></size>\n" +
+            $"<color=#E9E5D8>{Escape(message)}</color>\n" +
+            $"<color=#53615B>· · · · · · · · · · · · · · · ·</color>\n";
 
         Append(formatted);
     }
