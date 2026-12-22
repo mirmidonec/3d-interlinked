@@ -30,21 +30,21 @@ public static class Achievements
 
     public static readonly AchDef[] All =
     {
-        new AchDef("first_verdict", "First Verdict", "Make your first correct verdict.", 1, false, AchIcon.Check, new Color(0.22f, 0.50f, 0.36f)),
-        new AchDef("clean_sheet", "Clean Sheet", "Finish all 5 days with zero mistakes.", 1, false, AchIcon.Shield, new Color(0.25f, 0.45f, 0.62f)),
-        new AchDef("case_closed", "Case Closed", "Make it through all 5 days.", 1, false, AchIcon.Star, new Color(0.70f, 0.55f, 0.20f)),
-        new AchDef("sharp_eye", "Sharp Eye", "Catch 10 tells during interrogations.", 10, false, AchIcon.Eye, new Color(0.55f, 0.30f, 0.30f)),
-        new AchDef("paper_trail", "Paper Trail", "Cite 10 real dossier contradictions.", 10, false, AchIcon.Paper, new Color(0.45f, 0.40f, 0.30f)),
-        new AchDef("record_keeper", "Record Keeper", "Verify 10 dossier records.", 10, false, AchIcon.Archive, new Color(0.35f, 0.42f, 0.50f)),
-        new AchDef("hired_gun", "Hired Gun", "Eliminate 5 replicants.", 5, false, AchIcon.Bullet, new Color(0.50f, 0.25f, 0.25f)),
-        new AchDef("golden_ear", "Golden Ear", "Lock the voice signal 3 times.", 3, false, AchIcon.Wave, new Color(0.55f, 0.45f, 0.20f)),
-        new AchDef("gone_quiet", "Gone Quiet", "Push a suspect until they shut down.", 1, false, AchIcon.Mouth, new Color(0.32f, 0.34f, 0.40f)),
-        new AchDef("tape_hoarder", "Tape Hoarder", "Buy 5 cassettes.", 5, false, AchIcon.Tape, new Color(0.60f, 0.42f, 0.15f)),
-        new AchDef("fat_wallet", "Fat Wallet", "End a day with $400 or more.", 1, false, AchIcon.Coin, new Color(0.30f, 0.55f, 0.30f)),
-        new AchDef("wrong_man", "Wrong Man", "Shoot an innocent human.", 1, true, AchIcon.Cross, new Color(0.40f, 0.12f, 0.14f)),
-        new AchDef("coffee_addict", "Coffee Addict", "Check the thermos 10 times.", 10, true, AchIcon.Cup, new Color(0.45f, 0.30f, 0.20f)),
-        new AchDef("wrong_seat", "Wrong Seat", "Try to sit in the suspect's chair.", 1, true, AchIcon.Chair, new Color(0.40f, 0.30f, 0.50f)),
-        new AchDef("dry_fire", "Dry Fire", "Pull the trigger on an empty revolver.", 1, true, AchIcon.Bolt, new Color(0.40f, 0.40f, 0.42f))
+        new AchDef("first_verdict", "First Verdict", "Make your first correct verdict.", 1, false, AchIcon.Check, new Color(0.431f, 0.561f, 0.306f)),
+        new AchDef("clean_sheet", "Clean Sheet", "Finish all 5 days with zero mistakes.", 1, false, AchIcon.Shield, new Color(0.498f, 0.478f, 0.376f)),
+        new AchDef("case_closed", "Case Closed", "Make it through all 5 days.", 1, false, AchIcon.Star, new Color(0.788f, 0.557f, 0.165f)),
+        new AchDef("sharp_eye", "Sharp Eye", "Catch 10 tells during interrogations.", 10, false, AchIcon.Eye, new Color(0.557f, 0.29f, 0.224f)),
+        new AchDef("paper_trail", "Paper Trail", "Cite 10 real dossier contradictions.", 10, false, AchIcon.Paper, new Color(0.788f, 0.557f, 0.165f)),
+        new AchDef("record_keeper", "Record Keeper", "Verify 10 dossier records.", 10, false, AchIcon.Archive, new Color(0.498f, 0.478f, 0.376f)),
+        new AchDef("hired_gun", "Hired Gun", "Eliminate 5 replicants.", 5, false, AchIcon.Bullet, new Color(0.557f, 0.29f, 0.224f)),
+        new AchDef("golden_ear", "Golden Ear", "Lock the voice signal 3 times.", 3, false, AchIcon.Wave, new Color(0.788f, 0.557f, 0.165f)),
+        new AchDef("gone_quiet", "Gone Quiet", "Push a suspect until they shut down.", 1, false, AchIcon.Mouth, new Color(0.09f, 0.09f, 0.071f)),
+        new AchDef("tape_hoarder", "Tape Hoarder", "Buy 5 cassettes.", 5, false, AchIcon.Tape, new Color(0.788f, 0.557f, 0.165f)),
+        new AchDef("fat_wallet", "Fat Wallet", "End a day with $400 or more.", 1, false, AchIcon.Coin, new Color(0.431f, 0.561f, 0.306f)),
+        new AchDef("wrong_man", "Wrong Man", "Shoot an innocent human.", 1, true, AchIcon.Cross, new Color(0.557f, 0.29f, 0.224f)),
+        new AchDef("coffee_addict", "Coffee Addict", "Check the thermos 10 times.", 10, true, AchIcon.Cup, new Color(0.788f, 0.557f, 0.165f)),
+        new AchDef("wrong_seat", "Wrong Seat", "Try to sit in the suspect's chair.", 1, true, AchIcon.Chair, new Color(0.788f, 0.557f, 0.165f)),
+        new AchDef("dry_fire", "Dry Fire", "Pull the trigger on an empty revolver.", 1, true, AchIcon.Bolt, new Color(0.09f, 0.09f, 0.071f))
     };
 
     private static readonly Dictionary<string, AchDef> Map = new Dictionary<string, AchDef>();

@@ -5,8 +5,9 @@ using UnityEngine.UI;
 /// <summary>Плавное увеличение при наведении и "вдавливание" при нажатии. Вешается на кнопки.</summary>
 public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
-    public float hoverScale = 1.04f;
-    public float pressScale = 0.96f;
+    public float hoverScale = 1f;
+    private readonly System.Collections.Generic.Dictionary<TMPro.TMP_Text, Color> _old = new System.Collections.Generic.Dictionary<TMPro.TMP_Text, Color>();
+    public float pressScale = 1f;
     public float speed = 16f;
 
     private bool _hover;
@@ -24,6 +25,12 @@ public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             Navigation n = _button.navigation;
             n.mode = Navigation.Mode.None;
             _button.navigation = n;
+            ColorBlock c = _button.colors;
+            bool red = c.normalColor.r > c.normalColor.g * 1.3f;
+            c.normalColor = c.selectedColor = red ? PixelTheme.Red : PixelTheme.Panel;
+            c.highlightedColor = c.pressedColor = PixelTheme.Text;
+            _button.colors = c;
+            PixelTheme.Frame((RectTransform)transform);
         }
     }
 
@@ -44,8 +51,25 @@ public class UiButtonFx : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         transform.localScale = Vector3.Lerp(transform.localScale, Vector3.one * target, k);
     }
 
-    public void OnPointerEnter(PointerEventData e) { _hover = true; }
-    public void OnPointerExit(PointerEventData e) { _hover = false; _down = false; }
+    public void OnPointerEnter(PointerEventData e)
+    {
+        _hover = true;
+        if (_button == null || !_button.interactable) return;
+        foreach (var t in GetComponentsInChildren<TMPro.TMP_Text>())
+        {
+            if (!_old.ContainsKey(t)) _old[t] = t.color;
+            t.color = PixelTheme.Back;
+        }
+    }
+
+    private void Restore()
+    {
+        foreach (var p in _old) if (p.Key != null) p.Key.color = p.Value;
+        _old.Clear();
+    }
+
+    private void OnDisable() { Restore(); }
+    public void OnPointerExit(PointerEventData e) { _hover = false; _down = false; Restore(); }
     public void OnPointerDown(PointerEventData e) { _down = true; }
     public void OnPointerUp(PointerEventData e) { _down = false; }
 }

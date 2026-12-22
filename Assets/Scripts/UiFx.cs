@@ -38,7 +38,7 @@ public static class UiFx
 
         var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
         tex.wrapMode = TextureWrapMode.Clamp;
-        tex.filterMode = FilterMode.Bilinear;
+        tex.filterMode = FilterMode.Point;
         tex.hideFlags = HideFlags.HideAndDontSave;
 
         var px = new Color[size * size];
@@ -58,6 +58,7 @@ public static class UiFx
     /// <summary>Скруглённый прямоугольник, использовать с Image.Type.Sliced.</summary>
     public static Sprite Rounded(int radius = 16)
     {
+        return PixelTheme.Solid;
         int border = radius + 2;
         int size = border * 2 + 2;
         float half = size * 0.5f;
@@ -75,7 +76,7 @@ public static class UiFx
 
     public static Sprite Circle()
     {
-        const int size = 128;
+        const int size = 32;
         float c = size * 0.5f;
         float R = c - 1f;
         return Build("circle", size, (x, y) =>
@@ -88,7 +89,7 @@ public static class UiFx
     /// <summary>Кольцо; thickness — доля радиуса (0.05 = тонкое).</summary>
     public static Sprite Ring(float thickness)
     {
-        const int size = 128;
+        const int size = 32;
         float c = size * 0.5f;
         float R = c - 1f;
         float inner = R * (1f - thickness);
@@ -102,7 +103,7 @@ public static class UiFx
     /// <summary>Виньетка: прозрачный центр, плотные края. Растягивается на экран.</summary>
     public static Sprite Vignette()
     {
-        const int size = 128;
+        const int size = 32;
         float c = size * 0.5f;
         return Build("vignette", size, (x, y) =>
         {
@@ -153,6 +154,7 @@ public static class UiFx
     /// <summary>Фон-панель на самом объекте.</summary>
     public static Image Panel(RectTransform rt, Color color, int radius)
     {
+        PixelTheme.Frame(rt);
         var img = rt.gameObject.AddComponent<Image>();
         img.sprite = Rounded(radius);
         img.type = Image.Type.Sliced;
@@ -165,8 +167,9 @@ public static class UiFx
     {
         RectTransform rt = Rect(name, parent);
         var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-        if (font != null) t.font = font;
-        t.fontSize = size;
+        t.font = PixelTheme.Font != null ? PixelTheme.Font : font;
+        if (color == Color.white) color = PixelTheme.Text;
+        t.fontSize = size * 0.95f;
         t.alignment = align;
         t.color = color;
         t.richText = true;

@@ -57,13 +57,13 @@ public class TutorialUI : MonoBehaviour
         public bool invert;
     }
 
-    private static readonly Color Accent = new Color(0.25f, 0.85f, 1f);
-    private static readonly Color Green = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color Red = new Color(1f, 0.42f, 0.42f);
-    private static readonly Color Amber = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color PanelBg = new Color(0.03f, 0.05f, 0.08f, 0.96f);
-    private static readonly Color TextMain = new Color(0.90f, 0.93f, 0.96f);
-    private static readonly Color TextDim = new Color(0.55f, 0.60f, 0.67f);
+    private static readonly Color Accent = new Color(0.788f, 0.765f, 0.647f);
+    private static readonly Color Green = new Color(0.431f, 0.561f, 0.306f);
+    private static readonly Color Red = new Color(0.557f, 0.29f, 0.224f);
+    private static readonly Color Amber = new Color(0.788f, 0.557f, 0.165f);
+    private static readonly Color PanelBg = new Color(0.09f, 0.09f, 0.071f, 0.96f);
+    private static readonly Color TextMain = new Color(0.788f, 0.765f, 0.647f);
+    private static readonly Color TextDim = new Color(0.498f, 0.478f, 0.376f);
 
     private static readonly float[][] Sig =
     {
@@ -354,7 +354,7 @@ public class TutorialUI : MonoBehaviour
         _typed = 0f;
         _typing = true;
 
-        _nextLabel.text = _index == _steps.Count - 1 ? Loc.T("START", "НАЧАТЬ") : Loc.T("NEXT", "ДАЛЬШЕ");
+        _nextLabel.text = _index == _steps.Count - 1 ? Loc.T("Start", "НАЧАТЬ") : Loc.T("Next", "ДАЛЬШЕ");
         _back.gameObject.SetActive(_index > 0);
 
         for (int k = 0; k < _dots.Length; k++)
@@ -511,8 +511,8 @@ public class TutorialUI : MonoBehaviour
         {
             bool down = k.down();
             k.lit = down ? 1f : Mathf.MoveTowards(k.lit, 0f, dt * 2.5f);
-            k.bg.color = Color.Lerp(new Color(1f, 1f, 1f, 0.09f), new Color(Accent.r, Accent.g, Accent.b, 0.9f), k.lit);
-            k.label.color = Color.Lerp(TextMain, new Color(0.02f, 0.05f, 0.08f), k.lit);
+            k.bg.color = Color.Lerp(new Color(0.788f, 0.765f, 0.647f, 0.09f), new Color(Accent.r, Accent.g, Accent.b, 0.9f), k.lit);
+            k.label.color = Color.Lerp(TextMain, new Color(0.09f, 0.09f, 0.071f), k.lit);
             if (down) k.bg.transform.localScale = Vector3.one * 0.94f;
             else k.bg.transform.localScale = Vector3.Lerp(k.bg.transform.localScale, Vector3.one, 1f - Mathf.Exp(-14f * dt));
         }
@@ -596,10 +596,10 @@ public class TutorialUI : MonoBehaviour
         for (int i = 0; i < labels.Length; i++)
         {
             RectTransform cap = UiFx.Rect("Cap", caps);
-            Image bg = UiFx.Panel(cap, new Color(1f, 1f, 1f, 0.09f), 12);
+            Image bg = UiFx.Panel(cap, new Color(0.788f, 0.765f, 0.647f, 0.09f), 12);
             UiFx.Layout(cap.gameObject, capW, 56f, capW, 56f);
             TMP_Text l = UiFx.Text(cap, "Label", 22, TextAlignmentOptions.Center, TextMain, _font);
-            l.fontStyle = FontStyles.Bold;
+            
             l.text = labels[i];
             l.enableWordWrapping = false;
             UiFx.Stretch(l.rectTransform);
@@ -637,27 +637,27 @@ public class TutorialUI : MonoBehaviour
     private void BuildCassette(RectTransform root)
     {
         RectTransform body = UiFx.Rect("Cassette", root);
-        UiFx.Panel(body, new Color(0.78f, 0.58f, 0.16f, 1f), 16);
+        UiFx.Panel(body, new Color(0.788f, 0.557f, 0.165f, 1f), 16);
         UiFx.Layout(body.gameObject, 260f, 130f, 260f, 130f);
 
         RectTransform strip = UiFx.Rect("Strip", body);
         UiFx.Anchor(strip, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(220f, 26f));
-        UiFx.Panel(strip, new Color(0.95f, 0.9f, 0.78f, 1f), 8);
-        TMP_Text lab = UiFx.Text(strip, "Text", 17, TextAlignmentOptions.Center, new Color(0.25f, 0.18f, 0.06f), _font);
+        UiFx.Panel(strip, new Color(0.788f, 0.765f, 0.647f, 1f), 8);
+        TMP_Text lab = UiFx.Text(strip, "Text", 17, TextAlignmentOptions.Center, new Color(0.788f, 0.557f, 0.165f), _font);
         lab.text = Loc.T("INTERROGATION", "ДОПРОС");
-        lab.characterSpacing = 4f;
+        lab.characterSpacing = 0f;
         UiFx.Stretch(lab.rectTransform);
 
         RectTransform window = UiFx.Rect("Window", body);
         UiFx.Anchor(window, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -14f), new Vector2(190f, 62f));
-        UiFx.Panel(window, new Color(0.10f, 0.07f, 0.04f, 1f), 14);
+        UiFx.Panel(window, new Color(0.09f, 0.09f, 0.071f, 1f), 14);
 
         for (int i = 0; i < 2; i++)
         {
             float x = i == 0 ? -48f : 48f;
-            Image reel = UiFx.Img(window, "Reel", UiFx.Ring(0.22f), new Color(0.9f, 0.85f, 0.7f, 1f));
+            Image reel = UiFx.Img(window, "Reel", UiFx.Ring(0.22f), new Color(0.788f, 0.765f, 0.647f, 1f));
             UiFx.Anchor(reel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(46f, 46f));
-            Image spoke = UiFx.Img(reel.transform, "Spoke", null, new Color(0.9f, 0.85f, 0.7f, 1f));
+            Image spoke = UiFx.Img(reel.transform, "Spoke", null, new Color(0.788f, 0.765f, 0.647f, 1f));
             UiFx.Anchor(spoke.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6f, 40f));
             _spinners.Add(new Spinner { rt = reel.rectTransform, speed = -140f });
         }
@@ -674,7 +674,7 @@ public class TutorialUI : MonoBehaviour
             UiFx.Panel(c, new Color(cols[i].r, cols[i].g, cols[i].b, 0.22f), 12);
             UiFx.Layout(c.gameObject, 76f, 54f, 76f, 54f);
             TMP_Text w = UiFx.Text(c, "Word", 20, TextAlignmentOptions.Center, cols[i], _font);
-            w.fontStyle = FontStyles.Bold;
+            
             w.text = tags[i];
             UiFx.Stretch(w.rectTransform);
         }
@@ -706,8 +706,8 @@ public class TutorialUI : MonoBehaviour
             Loc.T("Only the pulse is flat. Skin and pupil normal.", "Плоский только пульс. Кожа и зрачок в норме."),
             Loc.T("Skin spikes, answer slow, on one fact only.", "Кожа скачет, ответ медленный, только на один факт.")
         };
-        Color[] bg = { new Color(0.10f, 0.38f, 0.22f, 1f), new Color(0.48f, 0.12f, 0.14f, 1f), new Color(0.22f, 0.26f, 0.34f, 1f), new Color(0.30f, 0.22f, 0.45f, 1f), new Color(0.45f, 0.32f, 0.08f, 1f) };
-        Color[] hv = { new Color(0.18f, 0.62f, 0.36f, 1f), new Color(0.80f, 0.22f, 0.26f, 1f), new Color(0.36f, 0.42f, 0.54f, 1f), new Color(0.50f, 0.38f, 0.72f, 1f), new Color(0.75f, 0.55f, 0.15f, 1f) };
+        Color[] bg = { new Color(0.431f, 0.561f, 0.306f, 1f), new Color(0.557f, 0.29f, 0.224f, 1f), new Color(0.09f, 0.09f, 0.071f, 1f), new Color(0.788f, 0.557f, 0.165f, 1f), new Color(0.788f, 0.557f, 0.165f, 1f) };
+        Color[] hv = { new Color(0.431f, 0.561f, 0.306f, 1f), new Color(0.557f, 0.29f, 0.224f, 1f), new Color(0.498f, 0.478f, 0.376f, 1f), new Color(0.788f, 0.557f, 0.165f, 1f), new Color(0.788f, 0.557f, 0.165f, 1f) };
         for (int i = 0; i < 5; i++)
         {
             int idx = i;
@@ -720,7 +720,7 @@ public class TutorialUI : MonoBehaviour
         }
 
         RectTransform right = VCol(row, 6f);
-        string[] mn = { Loc.T("PULSE", "ПУЛЬС"), Loc.T("PUPIL", "ЗРАЧОК"), Loc.T("SKIN", "КОЖА"), Loc.T("BREATH", "ДЫХАНИЕ"), Loc.T("DELAY", "ЗАДЕРЖКА") };
+        string[] mn = { Loc.T("Pulse", "ПУЛЬС"), Loc.T("Pupil", "ЗРАЧОК"), Loc.T("SKIN", "КОЖА"), Loc.T("BREATH", "ДЫХАНИЕ"), Loc.T("DELAY", "ЗАДЕРЖКА") };
         for (int i = 0; i < 5; i++)
         {
             RectTransform line = HRow(right, 12f, 34f);
@@ -730,7 +730,7 @@ public class TutorialUI : MonoBehaviour
             UiFx.Layout(n.gameObject, 100f, 28f, 100f, 28f);
 
             RectTransform bar = UiFx.Rect("Bar", line);
-            UiFx.Panel(bar, new Color(1f, 1f, 1f, 0.08f), 8);
+            UiFx.Panel(bar, new Color(0.788f, 0.765f, 0.647f, 0.08f), 8);
             UiFx.Layout(bar.gameObject, 220f, 14f, 220f, 14f);
             _meter.fill[i] = UiFx.Img(bar, "Fill", UiFx.Rounded(8), Green, true);
             _meter.fill[i].rectTransform.anchorMin = Vector2.zero;
@@ -739,7 +739,7 @@ public class TutorialUI : MonoBehaviour
             _meter.fill[i].rectTransform.offsetMax = Vector2.zero;
 
             _meter.val[i] = UiFx.Text(line, "Val", 19, TextAlignmentOptions.MidlineRight, Green, _font);
-            _meter.val[i].fontStyle = FontStyles.Bold;
+            
             _meter.val[i].enableWordWrapping = false;
             UiFx.Layout(_meter.val[i].gameObject, 140f, 28f, 140f, 28f);
         }
@@ -751,11 +751,11 @@ public class TutorialUI : MonoBehaviour
     private void BuildDossierDemo(RectTransform root)
     {
         RectTransform panel = UiFx.Rect("Table", root);
-        UiFx.Panel(panel, new Color(1f, 1f, 1f, 0.05f), 16);
+        UiFx.Panel(panel, new Color(0.788f, 0.765f, 0.647f, 0.05f), 16);
         UiFx.Layout(panel.gameObject, 800f, 170f, 800f, 170f);
         TMP_Text t = UiFx.Text(panel, "Text", 21, TextAlignmentOptions.TopLeft, TextMain, _font);
         UiFx.Stretch(t.rectTransform, 24f, 24f, 14f, 10f);
-        string g = "#7CFC9A", r = "#FF6B6B", a = "#FFC857", d = "#7F8A96";
+        string g = "#6E8F4E", r = "#8E4A39", a = "#C98E2A", d = "#7F7A60";
         t.text =
             "<color=" + d + ">" + Loc.T("FIELD<pos=22%>OFFICIAL<pos=40%>SAID<pos=60%>MEANING", "ПОЛЕ<pos=22%>ОФИЦ.<pos=40%>СКАЗАЛ<pos=60%>СМЫСЛ") + "</color>\n" +
             Loc.T("AGE", "ВОЗРАСТ") + "<pos=22%>41<pos=40%>41 > 45<pos=60%><color=" + r + ">" + Loc.T("changed answer: suspicious", "ответ изменился: подозрительно") + "</color>\n" +
@@ -774,7 +774,7 @@ public class TutorialUI : MonoBehaviour
         UiFx.Layout(n.gameObject, 170f, 28f, 170f, 28f);
 
         RectTransform bar = UiFx.Rect("Bar", line);
-        UiFx.Panel(bar, new Color(1f, 1f, 1f, 0.08f), 8);
+        UiFx.Panel(bar, new Color(0.788f, 0.765f, 0.647f, 0.08f), 8);
         UiFx.Layout(bar.gameObject, 360f, 14f, 360f, 14f);
         b.fill = UiFx.Img(bar, "Fill", UiFx.Rounded(8), Green, true);
         b.fill.rectTransform.anchorMin = Vector2.zero;
@@ -783,7 +783,7 @@ public class TutorialUI : MonoBehaviour
         b.fill.rectTransform.offsetMax = Vector2.zero;
 
         b.val = UiFx.Text(line, name, 20, TextAlignmentOptions.MidlineRight, Green, _font);
-        b.val.fontStyle = FontStyles.Bold;
+        
         b.val.enableWordWrapping = false;
         UiFx.Layout(b.val.gameObject, 90f, 28f, 90f, 28f);
         _bars.Add(b);
@@ -792,27 +792,27 @@ public class TutorialUI : MonoBehaviour
 
     private void BuildResDemo(RectTransform root)
     {
-        DemoBar ag = MakeDemoBar(root, "Agit", Loc.T("AGITATION", "АГИТАЦИЯ"), false, 10f);
-        DemoBar tr = MakeDemoBar(root, "Trust", Loc.T("TRUST", "ДОВЕРИЕ"), false, 40f);
-        DemoBar ca = MakeDemoBar(root, "Cal", Loc.T("CALIBRATION", "КАЛИБРОВКА"), true, 100f);
+        DemoBar ag = MakeDemoBar(root, "Agit", Loc.T("Agitation", "АГИТАЦИЯ"), false, 10f);
+        DemoBar tr = MakeDemoBar(root, "Trust", Loc.T("Trust", "ДОВЕРИЕ"), false, 40f);
+        DemoBar ca = MakeDemoBar(root, "Cal", Loc.T("Calibration", "КАЛИБРОВКА"), true, 100f);
 
         RectTransform row = HRow(root, 12f, 52f);
-        MakeButton(row, Loc.T("EMPATHY", "ЭМПАТИЯ"), 210f, 48f, new Color(0.10f, 0.38f, 0.22f, 1f), new Color(0.18f, 0.62f, 0.36f, 1f), 18).onClick.AddListener(() =>
+        MakeButton(row, Loc.T("EMPATHY", "ЭМПАТИЯ"), 210f, 48f, new Color(0.431f, 0.561f, 0.306f, 1f), new Color(0.431f, 0.561f, 0.306f, 1f), 18).onClick.AddListener(() =>
         {
             ag.tgt = Mathf.Max(0f, ag.tgt - 10f);
             tr.tgt = Mathf.Min(100f, tr.tgt + 20f);
         });
-        MakeButton(row, Loc.T("FEAR QUESTION", "ВОПРОС СТРАХ"), 210f, 48f, new Color(0.45f, 0.12f, 0.14f, 1f), new Color(0.80f, 0.22f, 0.26f, 1f), 18).onClick.AddListener(() =>
+        MakeButton(row, Loc.T("FEAR QUESTION", "ВОПРОС СТРАХ"), 210f, 48f, new Color(0.557f, 0.29f, 0.224f, 1f), new Color(0.557f, 0.29f, 0.224f, 1f), 18).onClick.AddListener(() =>
         {
             ag.tgt = Mathf.Min(100f, ag.tgt + 25f);
             tr.tgt = Mathf.Max(0f, tr.tgt - 10f);
             ca.tgt = Mathf.Max(0f, ca.tgt - 10f);
         });
-        MakeButton(row, Loc.T("READING", "ИЗМЕРЕНИЕ"), 210f, 48f, new Color(0.22f, 0.26f, 0.34f, 1f), new Color(0.36f, 0.42f, 0.54f, 1f), 18).onClick.AddListener(() =>
+        MakeButton(row, Loc.T("READING", "ИЗМЕРЕНИЕ"), 210f, 48f, new Color(0.09f, 0.09f, 0.071f, 1f), new Color(0.498f, 0.478f, 0.376f, 1f), 18).onClick.AddListener(() =>
         {
             ca.tgt = Mathf.Max(0f, ca.tgt - 15f);
         });
-        MakeButton(row, Loc.T("RECALIBRATE", "КАЛИБРОВКА"), 210f, 48f, new Color(0.10f, 0.30f, 0.40f, 1f), new Color(0.20f, 0.50f, 0.65f, 1f), 18).onClick.AddListener(() =>
+        MakeButton(row, Loc.T("RECALIBRATE", "КАЛИБРОВКА"), 210f, 48f, new Color(0.09f, 0.09f, 0.071f, 1f), new Color(0.498f, 0.478f, 0.376f, 1f), 18).onClick.AddListener(() =>
         {
             ca.tgt = 100f;
         });
@@ -826,7 +826,7 @@ public class TutorialUI : MonoBehaviour
         UiFx.Layout(holder.gameObject, 150f, 150f, 150f, 150f);
         Image ring = UiFx.Img(holder, "Ring", UiFx.Ring(0.04f), new Color(Accent.r, Accent.g, Accent.b, 0.5f));
         UiFx.Stretch(ring.rectTransform);
-        Image knob = UiFx.Img(holder, "Knob", UiFx.Circle(), new Color(0.08f, 0.11f, 0.16f, 1f));
+        Image knob = UiFx.Img(holder, "Knob", UiFx.Circle(), new Color(0.09f, 0.09f, 0.071f, 1f));
         UiFx.Anchor(knob.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(106f, 106f));
         RectTransform ptr = UiFx.Rect("Pointer", holder);
         UiFx.Anchor(ptr, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(106f, 106f));
@@ -837,16 +837,16 @@ public class TutorialUI : MonoBehaviour
         TMP_Text t = UiFx.Text(row, "Text", 22, TextAlignmentOptions.MidlineLeft, TextMain, _font);
         UiFx.Layout(t.gameObject, 520f, 120f, 520f, 120f);
         t.text =
-            "SYNTH  <color=#FF6B6B>" + Loc.T("high = machine voice", "высокий = машинный голос") + "</color>\n" +
-            "STRESS <color=#FFC857>" + Loc.T("high = lying or fear", "высокий = ложь или страх") + "</color>\n" +
-            "<color=#7F8A96>" + Loc.T("Both numbers carry an error margin. Fast lock, small margin.", "У обоих чисел есть погрешность. Быстрый захват, малая погрешность.") + "</color>";
+            "SYNTH  <color=#8E4A39>" + Loc.T("high = machine voice", "высокий = машинный голос") + "</color>\n" +
+            "STRESS <color=#C98E2A>" + Loc.T("high = lying or fear", "высокий = ложь или страх") + "</color>\n" +
+            "<color=#7F7A60>" + Loc.T("Both numbers carry an error margin. Fast lock, small margin.", "У обоих чисел есть погрешность. Быстрый захват, малая погрешность.") + "</color>";
     }
 
     private void BuildVerdictDemo(RectTransform root)
     {
         RectTransform row = HRow(root, 40f, 110f);
-        VerdictChip(row, Loc.T("HUMAN", "ЧЕЛОВЕК"), Loc.T("release: RMB on the suspect", "отпустить: ПКМ по подозреваемому"), new Color(0.10f, 0.40f, 0.22f, 1f));
-        VerdictChip(row, Loc.T("REPLICANT", "РЕПЛИКАНТ"), Loc.T("revolver (RMB), fire (LMB)", "револьвер (ПКМ), выстрел (ЛКМ)"), new Color(0.48f, 0.12f, 0.14f, 1f));
+        VerdictChip(row, Loc.T("HUMAN", "ЧЕЛОВЕК"), Loc.T("release: RMB on the suspect", "отпустить: ПКМ по подозреваемому"), new Color(0.431f, 0.561f, 0.306f, 1f));
+        VerdictChip(row, Loc.T("REPLICANT", "РЕПЛИКАНТ"), Loc.T("revolver (RMB), fire (LMB)", "револьвер (ПКМ), выстрел (ЛКМ)"), new Color(0.557f, 0.29f, 0.224f, 1f));
     }
 
     private void VerdictChip(Transform parent, string title, string sub, Color bg)
@@ -855,21 +855,21 @@ public class TutorialUI : MonoBehaviour
         UiFx.Panel(chip, bg, 18);
         UiFx.Layout(chip.gameObject, 400f, 100f, 400f, 100f);
         TMP_Text t = UiFx.Text(chip, "Text", 36, TextAlignmentOptions.Center, Color.white, _font);
-        t.fontStyle = FontStyles.Bold;
-        t.characterSpacing = 4f;
-        t.text = title + "\n<size=46%><color=#FFFFFFB8>" + sub + "</color></size>";
+        
+        t.characterSpacing = 0f;
+        t.text = title + "\n<size=46%><color=#C9C3A5B8>" + sub + "</color></size>";
         UiFx.Stretch(t.rectTransform);
     }
 
     private void BuildMoneyDemo(RectTransform root)
     {
         RectTransform panel = UiFx.Rect("Table", root);
-        UiFx.Panel(panel, new Color(1f, 1f, 1f, 0.05f), 16);
+        UiFx.Panel(panel, new Color(0.788f, 0.765f, 0.647f, 0.05f), 16);
         UiFx.Layout(panel.gameObject, 700f, 250f, 700f, 250f);
 
         TMP_Text t = UiFx.Text(panel, "Text", 20, TextAlignmentOptions.TopLeft, TextMain, _font);
         UiFx.Stretch(t.rectTransform, 26f, 26f, 12f, 8f);
-        string g = "#7CFC9A", r = "#FF6B6B";
+        string g = "#6E8F4E", r = "#8E4A39";
         t.text =
             Loc.T("Correct verdict", "Верный вердикт") + "<pos=80%><color=" + g + ">+$" + GameState.RewardCorrect + "</color>\n" +
             Loc.T("Voice analysis locked", "Анализ голоса пойман") + "<pos=80%><color=" + g + ">+$" + GameState.BonusTape + "</color>\n" +
@@ -899,14 +899,14 @@ public class TutorialUI : MonoBehaviour
         c.highlightedColor = hover;
         c.pressedColor = Color.Lerp(normal, Color.black, 0.3f);
         c.selectedColor = normal;
-        c.disabledColor = new Color(0.1f, 0.1f, 0.1f, 0.6f);
+        c.disabledColor = new Color(0.09f, 0.09f, 0.071f, 0.6f);
         btn.colors = c;
 
         UiFx.Layout(rt.gameObject, w, h, w, h);
 
         TMP_Text l = UiFx.Text(rt, "Label", size, TextAlignmentOptions.Center, Color.white, _font);
-        l.fontStyle = FontStyles.Bold;
-        l.characterSpacing = 3f;
+        
+        l.characterSpacing = 0f;
         l.text = label;
         l.enableWordWrapping = false;
         UiFx.Stretch(l.rectTransform);
@@ -935,7 +935,7 @@ public class TutorialUI : MonoBehaviour
 
         for (int i = 0; i < 4; i++)
         {
-            _dim[i] = UiFx.Img(_canvasRt, "Dim" + i, null, new Color(0.01f, 0.02f, 0.04f, 0.86f));
+            _dim[i] = UiFx.Img(_canvasRt, "Dim" + i, null, new Color(0.047f, 0.047f, 0.039f, 0.86f));
             SetCenterAnchors(_dim[i].rectTransform);
         }
         for (int i = 0; i < 4; i++)
@@ -980,14 +980,14 @@ public class TutorialUI : MonoBehaviour
         th.childForceExpandHeight = false;
         UiFx.Layout(top.gameObject, minH: 38f, prefH: 38f);
         _stepLabel = UiFx.Text(top, "Step", 22, TextAlignmentOptions.MidlineLeft, Accent, _font);
-        _stepLabel.characterSpacing = 4f;
+        _stepLabel.characterSpacing = 0f;
         UiFx.Layout(_stepLabel.gameObject, flexW: 1f);
-        _skip = MakeButton(top, Loc.T("SKIP", "ПРОПУСТИТЬ"), 190f, 36f, new Color(1f, 1f, 1f, 0.06f), new Color(1f, 1f, 1f, 0.16f), 16);
+        _skip = MakeButton(top, Loc.T("Skip", "ПРОПУСТИТЬ"), 190f, 36f, new Color(0.788f, 0.765f, 0.647f, 0.06f), new Color(0.788f, 0.765f, 0.647f, 0.16f), 16);
         _skip.onClick.AddListener(OnSkip);
 
         _title = UiFx.Text(_card, "Title", 40, TextAlignmentOptions.TopLeft, Color.white, _font);
-        _title.fontStyle = FontStyles.Bold;
-        _title.characterSpacing = 3f;
+        
+        _title.characterSpacing = 0f;
 
         _body = UiFx.Text(_card, "Body", 24, TextAlignmentOptions.TopLeft, TextMain, _font);
         UiFx.Layout(_body.gameObject, minH: 84f);
@@ -1015,7 +1015,7 @@ public class TutorialUI : MonoBehaviour
         _dots = new Image[_steps.Count];
         for (int i = 0; i < _dots.Length; i++)
         {
-            _dots[i] = UiFx.Img(dots, "Dot", UiFx.Rounded(4), new Color(1f, 1f, 1f, 0.18f), true);
+            _dots[i] = UiFx.Img(dots, "Dot", UiFx.Rounded(4), new Color(0.788f, 0.765f, 0.647f, 0.18f), true);
             _dots[i].rectTransform.sizeDelta = new Vector2(10f, 10f);
         }
 
@@ -1029,13 +1029,13 @@ public class TutorialUI : MonoBehaviour
         bh.childForceExpandHeight = false;
         UiFx.Layout(bottom.gameObject, minH: 60f, prefH: 60f);
 
-        _back = MakeButton(bottom, Loc.T("BACK", "НАЗАД"), 170f, 54f, new Color(1f, 1f, 1f, 0.07f), new Color(1f, 1f, 1f, 0.18f), 22);
+        _back = MakeButton(bottom, Loc.T("Back", "НАЗАД"), 170f, 54f, new Color(0.788f, 0.765f, 0.647f, 0.07f), new Color(0.788f, 0.765f, 0.647f, 0.18f), 22);
         _back.onClick.AddListener(OnBack);
 
         _hint = UiFx.Text(bottom, "Hint", 19, TextAlignmentOptions.Center, TextDim, _font);
         UiFx.Layout(_hint.gameObject, flexW: 1f);
 
-        _next = MakeButton(bottom, Loc.T("NEXT", "ДАЛЬШЕ"), 260f, 58f, new Color(0.12f, 0.42f, 0.55f, 1f), new Color(0.20f, 0.66f, 0.85f, 1f), 26);
+        _next = MakeButton(bottom, Loc.T("Next", "ДАЛЬШЕ"), 260f, 58f, new Color(0.498f, 0.478f, 0.376f, 1f), new Color(0.788f, 0.765f, 0.647f, 1f), 26);
         _next.onClick.AddListener(OnNext);
         _nextLabel = _next.GetComponentInChildren<TMP_Text>();
 

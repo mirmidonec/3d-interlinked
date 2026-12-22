@@ -15,7 +15,7 @@ public class FocusBrackets : MonoBehaviour
         }
     }
 
-    public Color color = new Color(1f, 1f, 1f, 0.95f);
+    public Color color = new Color(0.788f, 0.765f, 0.647f, 0.95f);
     public float length = 22f;
     public float thickness = 3f;
     public float padding = 10f;

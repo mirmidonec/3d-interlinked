@@ -60,9 +60,9 @@ public class DialogueSystem : MonoBehaviour
 
     private Vignette vignette;
 
-    private static readonly Color Green = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color Amber = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color Red = new Color(1f, 0.42f, 0.42f);
+    private static readonly Color Green = new Color(0.431f, 0.561f, 0.306f);
+    private static readonly Color Amber = new Color(0.788f, 0.557f, 0.165f);
+    private static readonly Color Red = new Color(0.557f, 0.29f, 0.224f);
 
     private void Awake()
     {
@@ -351,7 +351,7 @@ public class DialogueSystem : MonoBehaviour
                 _case.rapport -= 12f;
                 _case.calibration -= 12f;
                 _case.Clamp();
-                ui.FloatText(Loc.T("NOTHING FOUND: suspect irritated", "НИЧЕГО НЕ НАЙДЕНО: подозреваемый раздражён"), new Color(0.65f, 0.7f, 0.76f));
+                ui.FloatText(Loc.T("NOTHING FOUND: suspect irritated", "НИЧЕГО НЕ НАЙДЕНО: подозреваемый раздражён"), new Color(0.788f, 0.765f, 0.647f));
             }
         });
     }
@@ -622,6 +622,13 @@ public class DialogueSystem : MonoBehaviour
         IsDone = true;
         isFinaleStart = false;
         NpcChoiser.Instance.currentNpc.CloseDialogue();
+        if (isReplicant && GameState.Ammo <= 0)
+        {
+            if (GameState.SuspectIsReplicant)
+                NpcChoiser.Instance.currentNpc.BeginAttack(Loc.T("You had no bullets. The replicant killed you.", "У вас не было патронов. Репликант убил вас."));
+            else if (DayUI.Instance != null)
+                DayUI.Instance.FinishDay(2f);
+        }
     }
 }
 

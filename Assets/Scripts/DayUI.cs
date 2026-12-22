@@ -21,7 +21,7 @@ public class DayUI : MonoBehaviour
     [Header("Look")]
     [Tooltip("Тот же TMP-шрифт, что и в остальной игре (должен содержать кириллицу)")]
     [SerializeField] private TMP_FontAsset font;
-    [SerializeField] private Color accent = new Color(0.25f, 0.85f, 1f);
+    [SerializeField] private Color accent = new Color(0.788f, 0.765f, 0.647f);
 
     [Header("Tutorial")]
     [Tooltip("Показывать туториал при каждом старте дня 1 (удобно для тестов). Иначе только один раз.")]
@@ -42,20 +42,20 @@ public class DayUI : MonoBehaviour
     public RectTransform MetaRect => _metaRect;
     public RectTransform QuestRect => _questPanel;
 
-    private const string Green = "#7CFC9A";
-    private const string Red = "#FF6B6B";
-    private const string Amber = "#FFC857";
-    private const string Dim = "#7F8A96";
+    private const string Green = "#6E8F4E";
+    private const string Red = "#8E4A39";
+    private const string Amber = "#C98E2A";
+    private const string Dim = "#7F7A60";
 
-    private static readonly Color GreenC = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color RedC = new Color(1f, 0.42f, 0.42f);
-    private static readonly Color AmberC = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color PanelBg = new Color(0.03f, 0.05f, 0.08f, 0.82f);
-    private static readonly Color RowBg = new Color(0.08f, 0.11f, 0.15f, 0.95f);
-    private static readonly Color TextMain = new Color(0.90f, 0.93f, 0.96f);
-    private static readonly Color TextDim = new Color(0.55f, 0.60f, 0.67f);
-    private static readonly Color Overlay = new Color(0.02f, 0.03f, 0.05f, 0.97f);
-    private static readonly Color PipOff = new Color(1f, 1f, 1f, 0.12f);
+    private static readonly Color GreenC = new Color(0.431f, 0.561f, 0.306f);
+    private static readonly Color RedC = new Color(0.557f, 0.29f, 0.224f);
+    private static readonly Color AmberC = new Color(0.788f, 0.557f, 0.165f);
+    private static readonly Color PanelBg = new Color(0.09f, 0.09f, 0.071f, 0.82f);
+    private static readonly Color RowBg = new Color(0.09f, 0.09f, 0.071f, 0.95f);
+    private static readonly Color TextMain = new Color(0.788f, 0.765f, 0.647f);
+    private static readonly Color TextDim = new Color(0.498f, 0.478f, 0.376f);
+    private static readonly Color Overlay = new Color(0.047f, 0.047f, 0.039f, 0.97f);
+    private static readonly Color PipOff = new Color(0.788f, 0.765f, 0.647f, 0.12f);
 
     private Canvas _canvas;
     private CanvasGroup _hudGroup, _cardGroup, _toastGroup, _reportGroup, _shopGroup, _endGroup, _fadeGroup, _flashGroup;
@@ -82,6 +82,7 @@ public class DayUI : MonoBehaviour
     private CanvasGroup _shopTitleGroup, _shopNextGroup;
     private TMP_Text _endTitle, _endBody;
     private Button _endButton;
+    private Button _endRestart;
 
     private class StatRow
     {
@@ -381,7 +382,7 @@ public class DayUI : MonoBehaviour
         int delta = r.MoneyAfter - r.MoneyBefore;
         string dCol = delta >= 0 ? Green : Red;
         string dSign = delta >= 0 ? "+" : "-";
-        AddRow($"<b>{Loc.T("Day total", "Итого за день")}</b>", $"<color={dCol}><b>{dSign}${Mathf.Abs(delta)}</b></color>");
+        AddRow($"{Loc.T("Day total", "Итого за день")}", $"<color={dCol}>{dSign}${Mathf.Abs(delta)}</color>");
         Play(tickSound);
         yield return new WaitForSecondsRealtime(0.45f);
 
@@ -393,10 +394,10 @@ public class DayUI : MonoBehaviour
         {
             t += Time.unscaledDeltaTime;
             int cur = Mathf.RoundToInt(Mathf.Lerp(r.MoneyBefore, r.MoneyAfter, UiFx.EaseOutCubic(t / 0.9f)));
-            balanceValue.text = $"<b>${cur}</b>   {was}";
+            balanceValue.text = $"${cur}   {was}";
             yield return null;
         }
-        balanceValue.text = $"<b>${r.MoneyAfter}</b>   {was}";
+        balanceValue.text = $"${r.MoneyAfter}   {was}";
         StartCoroutine(UiFx.Punch(balanceValue.transform, 0.12f, 0.35f));
         yield return new WaitForSecondsRealtime(0.4f);
 
@@ -434,7 +435,7 @@ public class DayUI : MonoBehaviour
         var bg = row.gameObject.AddComponent<Image>();
         bg.sprite = UiFx.Rounded(10);
         bg.type = Image.Type.Sliced;
-        bg.color = new Color(1f, 1f, 1f, 0.05f);
+        bg.color = new Color(0.788f, 0.765f, 0.647f, 0.05f);
         bg.raycastTarget = false;
 
         var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -527,7 +528,7 @@ public class DayUI : MonoBehaviour
 
     private void SetBuyLabel(Button b, int price, bool can)
     {
-        string text = $"{Loc.T("BUY", "КУПИТЬ")}   ${price}";
+        string text = $"{Loc.T("Buy", "КУПИТЬ")}   ${price}";
         SetLabel(b, can ? text : $"<color={Dim}>{text}</color>");
     }
 
@@ -610,6 +611,62 @@ public class DayUI : MonoBehaviour
         SetLabel(_endButton, Loc.T("Exit", "Выход"));
     }
 
+    public void BeginCutscene()
+    {
+        _locked = true;
+        _finishing = true;
+        Ending.IsEnding = true;
+        LockPlayer();
+    }
+
+    public void ShowDeath(string reason)
+    {
+        StartCoroutine(DeathRoutine(reason));
+    }
+
+    private IEnumerator DeathRoutine(string reason)
+    {
+        try
+        {
+            Connection con = FindObjectOfType<Connection>();
+            if (con != null) con.SaveProgress();
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("[DayUI] SaveProgress failed: " + e);
+        }
+
+        SetGroup(_fadeGroup, true);
+        _fadeGroup.alpha = 0f;
+        yield return Fade(_fadeGroup, 0f, 1f, 1.1f);
+        yield return new WaitForSecondsRealtime(0.9f);
+
+        Cursor.lockState = CursorLockMode.Confined;
+        Cursor.visible = true;
+        _shopOpen = false;
+
+        _endTitle.text = $"<color={Red}>{Loc.T("CASE FAILED", "ДЕЛО ПРОВАЛЕНО")}</color>";
+        _endBody.text = reason + "\n\n" +
+            $"{Loc.T("Days worked", "Дней отработано")}: {GameState.Day - 1}\n" +
+            $"{Loc.T("Correct verdicts", "Верных вердиктов")}: {GameState.CorrectCount}\n" +
+            $"{Loc.T("Balance", "Баланс")}: ${GameState.Money}";
+        SetLabel(_endButton, Loc.T("Exit", "Выход"));
+        SetLabel(_endRestart, Loc.T("Restart", "Заново"));
+        _endRestart.gameObject.SetActive(true);
+        SetGroup(_endGroup, true);
+        SetGroup(_fadeGroup, false);
+        StartCoroutine(UiFx.Punch(_endTitle.transform, 0.2f, 0.6f));
+    }
+
+    private void OnRestartRun()
+    {
+        GameState.ResetRun();
+        DBdata.CurrentSessionResults.Clear();
+        Ending.IsEnding = false;
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
     private void OnEndButton()
     {
         Application.Quit();
@@ -642,14 +699,14 @@ public class DayUI : MonoBehaviour
         _lastMoney = GameState.Money;
 
         // патроны
-        string ammoCol = GameState.Ammo <= 0 ? Red : "#FFFFFF";
-        SetText(_ammoRow.label, Loc.T("AMMO", "ПАТРОНЫ"));
+        string ammoCol = GameState.Ammo <= 0 ? Red : "#C9C3A5";
+        SetText(_ammoRow.label, Loc.T("Ammo", "ПАТРОНЫ"));
         SetText(_ammoRow.value, $"<color={ammoCol}>{GameState.Ammo}</color> / {GameState.MaxAmmo}");
-        SetPips(_ammoRow, GameState.Ammo, new Color(1f, 1f, 1f, 0.95f), _lastAmmo);
+        SetPips(_ammoRow, GameState.Ammo, new Color(0.788f, 0.765f, 0.647f, 0.95f), _lastAmmo);
         _lastAmmo = GameState.Ammo;
 
         // кассеты
-        SetText(_tapeRow.label, Loc.T("TAPES", "КАССЕТЫ"));
+        SetText(_tapeRow.label, Loc.T("Tapes", "КАССЕТЫ"));
         SetText(_tapeRow.value, $"{GameState.Cassettes} / {GameState.MaxCassettes}");
         SetPips(_tapeRow, GameState.Cassettes, AmberC, _lastTapes);
         _lastTapes = GameState.Cassettes;
@@ -668,7 +725,7 @@ public class DayUI : MonoBehaviour
         }
 
         // ошибки
-        SetText(_strikeRow.label, Loc.T("MISTAKES", "ОШИБКИ"));
+        SetText(_strikeRow.label, Loc.T("Mistakes", "ОШИБКИ"));
         SetText(_strikeRow.value, $"{GameState.Strikes} / {GameState.MaxStrikes}");
         SetPips(_strikeRow, GameState.Strikes, RedC, _lastStrikes);
         _lastStrikes = GameState.Strikes;
@@ -743,7 +800,7 @@ public class DayUI : MonoBehaviour
             StartCoroutine(StripFlash());
         }
 
-        SetText(_questHeader, Loc.T("OBJECTIVE", "ЗАДАНИЕ"));
+        SetText(_questHeader, Loc.T("Objective", "ЗАДАНИЕ"));
         SetText(_questName, title);
 
         float pulseA = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 4.5f);
@@ -773,11 +830,11 @@ public class DayUI : MonoBehaviour
             r.k = Mathf.MoveTowards(r.k, r.done ? 1f : 0f, dt * 4.5f);
             r.tick.transform.localScale = Vector3.one * UiFx.EaseOutBack(r.k);
             r.tick.color = accent;
-            r.box.color = Color.Lerp(new Color(1f, 1f, 1f, 0.18f), new Color(accent.r, accent.g, accent.b, 0.35f), r.k);
+            r.box.color = Color.Lerp(new Color(0.788f, 0.765f, 0.647f, 0.18f), new Color(accent.r, accent.g, accent.b, 0.35f), r.k);
 
             string txt = r.done
-                ? $"<color=#6B7785><s>{_vTexts[i]}</s></color>"
-                : $"<color=#E6EBF0>{_vTexts[i]}</color>";
+                ? $"<color=#7F7A60><s>{_vTexts[i]}</s></color>"
+                : $"<color=#C9C3A5>{_vTexts[i]}</color>";
             SetText(r.label, txt);
 
             if (pulse && !r.done)
@@ -844,7 +901,7 @@ public class DayUI : MonoBehaviour
         _hudRoot = NewRect("Hud", _canvas.transform);
         _hudRoot.anchorMin = _hudRoot.anchorMax = _hudRoot.pivot = new Vector2(0f, 1f);
         _hudRoot.anchoredPosition = new Vector2(40f, -40f);
-        _hudRoot.sizeDelta = new Vector2(440f, 0f);
+        _hudRoot.sizeDelta = new Vector2(668f, 0f);
 
         _hudGroup = _hudRoot.gameObject.AddComponent<CanvasGroup>();
         _hudGroup.alpha = 0f;
@@ -877,7 +934,7 @@ public class DayUI : MonoBehaviour
         UiFx.Layout(head.gameObject, minH: 34f, prefH: 34f);
 
         _hudTitle = MakeText(head, "Day", 24, TextAlignmentOptions.MidlineLeft, accent);
-        _hudTitle.characterSpacing = 4f;
+        _hudTitle.characterSpacing = 0f;
         UiFx.Layout(_hudTitle.gameObject, flexW: 1f);
 
         _recPill = NewRect("RecPill", head);
@@ -894,15 +951,15 @@ public class DayUI : MonoBehaviour
         _recDot = UiFx.Img(_recPill, "Dot", UiFx.Circle(), AmberC);
         UiFx.Layout(_recDot.gameObject, 10f, 10f, 10f, 10f);
         _recText = MakeText(_recPill, "Text", 16, TextAlignmentOptions.MidlineLeft, AmberC);
-        _recText.characterSpacing = 2f;
+        _recText.characterSpacing = 0f;
         _recText.enableWordWrapping = false;
         _recPill.gameObject.SetActive(false);
 
         _hudMoney = MakeText(meta, "Money", 56, TextAlignmentOptions.TopLeft, GreenC);
-        _hudMoney.fontStyle = FontStyles.Bold;
+        
         _hudMoney.enableWordWrapping = false;
 
-        Image divider = UiFx.Img(meta, "Divider", null, new Color(1f, 1f, 1f, 0.08f));
+        Image divider = UiFx.Img(meta, "Divider", null, new Color(0.788f, 0.765f, 0.647f, 0.08f));
         UiFx.Layout(divider.gameObject, minH: 2f, prefH: 2f);
 
         _ammoRow = MakeStat(meta, GameState.MaxAmmo);
@@ -914,9 +971,9 @@ public class DayUI : MonoBehaviour
         _questGroup = _questPanel.gameObject.AddComponent<CanvasGroup>();
         _questGroup.alpha = 0f;
         _questHeader = MakeText(_questPanel, "Header", 20, TextAlignmentOptions.TopLeft, TextDim);
-        _questHeader.characterSpacing = 4f;
+        _questHeader.characterSpacing = 0f;
         _questName = MakeText(_questPanel, "Name", 30, TextAlignmentOptions.TopLeft, Color.white);
-        _questName.fontStyle = FontStyles.Bold;
+        
 
         for (int i = 0; i < MaxQuestRows; i++)
         {
@@ -930,7 +987,7 @@ public class DayUI : MonoBehaviour
             h.childForceExpandWidth = false;
             h.childForceExpandHeight = false;
 
-            r.box = UiFx.Img(r.root, "Box", UiFx.Rounded(5), new Color(1f, 1f, 1f, 0.18f), true);
+            r.box = UiFx.Img(r.root, "Box", UiFx.Rounded(5), new Color(0.788f, 0.765f, 0.647f, 0.18f), true);
             UiFx.Layout(r.box.gameObject, 24f, 24f, 24f, 24f);
             r.tick = UiFx.Img(r.box.transform, "Tick", UiFx.Rounded(4), accent, true);
             UiFx.Stretch(r.tick.rectTransform, 5f, 5f, 5f, 5f);
@@ -1003,8 +1060,8 @@ public class DayUI : MonoBehaviour
     {
         _cardGroup = MakeOverlay("DayCard", Color.black);
         _cardText = MakeText(_cardGroup.transform, "Text", 110, TextAlignmentOptions.Center, Color.white);
-        _cardText.fontStyle = FontStyles.Bold;
-        _cardText.characterSpacing = 10f;
+        
+        _cardText.characterSpacing = 0f;
         Stretch(_cardText.rectTransform);
 
         Image line = UiFx.Img(_cardGroup.transform, "Line", null, accent);
@@ -1024,13 +1081,13 @@ public class DayUI : MonoBehaviour
         AddLayout(_reportSub.gameObject, 70f);
 
         _reportTitle = MakeText(col, "Title", 66, TextAlignmentOptions.Center, Color.white);
-        _reportTitle.fontStyle = FontStyles.Bold;
-        _reportTitle.characterSpacing = 6f;
+        
+        _reportTitle.characterSpacing = 0f;
         AddLayout(_reportTitle.gameObject, 100f);
 
         BuildReportScroll(col);
 
-        _reportButton = MakeButton(col, "Continue", 80f);
+        _reportButton = MakeButton(col, "Continue", 72f);
         _reportButton.onClick.AddListener(OnReportContinue);
         _reportButton.gameObject.AddComponent<CanvasGroup>();
     }
@@ -1073,11 +1130,11 @@ public class DayUI : MonoBehaviour
         sbRt.pivot = new Vector2(1f, 0.5f);
         sbRt.sizeDelta = new Vector2(8f, 0f);
         sbRt.anchoredPosition = Vector2.zero;
-        UiFx.Panel(sbRt, new Color(1f, 1f, 1f, 0.06f), 4);
+        UiFx.Panel(sbRt, new Color(0.788f, 0.765f, 0.647f, 0.06f), 4);
 
         RectTransform slide = NewRect("Sliding", sbRt);
         Stretch(slide);
-        Image handle = UiFx.Img(slide, "Handle", UiFx.Rounded(4), new Color(1f, 1f, 1f, 0.35f), true);
+        Image handle = UiFx.Img(slide, "Handle", UiFx.Rounded(4), new Color(0.788f, 0.765f, 0.647f, 0.35f), true);
         handle.raycastTarget = true;
         handle.rectTransform.offsetMin = Vector2.zero;
         handle.rectTransform.offsetMax = Vector2.zero;
@@ -1112,8 +1169,8 @@ public class DayUI : MonoBehaviour
 
         TMP_Text title = MakeText(col, "Title", 62, TextAlignmentOptions.Center, Color.white);
         title.text = Loc.T("BLACK MARKET", "ЧЁРНЫЙ РЫНОК");
-        title.fontStyle = FontStyles.Bold;
-        title.characterSpacing = 8f;
+        
+        title.characterSpacing = 0f;
         AddLayout(title.gameObject, 90f);
         _shopTitleGroup = title.gameObject.AddComponent<CanvasGroup>();
 
@@ -1135,26 +1192,29 @@ public class DayUI : MonoBehaviour
             "Вставь кассету в диктофон ДО начала допроса.");
         AddLayout(_shopInfo.gameObject, 40f);
 
-        _shopNextBtn = MakeButton(col, "NextDay", 90f);
+        _shopNextBtn = MakeButton(col, "NextDay", 72f);
         _shopNextBtn.onClick.AddListener(OnNextDay);
         _shopNextGroup = _shopNextBtn.gameObject.AddComponent<CanvasGroup>();
     }
 
     private void BuildEnd()
     {
-        _endGroup = MakeOverlay("End", new Color(0.02f, 0.02f, 0.03f, 0.99f));
+        _endGroup = MakeOverlay("End", new Color(0.047f, 0.047f, 0.039f, 0.99f));
         RectTransform col = MakeColumn(_endGroup.transform, 1000f);
 
         _endTitle = MakeText(col, "Title", 84, TextAlignmentOptions.Center, Color.white);
-        _endTitle.fontStyle = FontStyles.Bold;
-        _endTitle.characterSpacing = 8f;
+        
+        _endTitle.characterSpacing = 0f;
         AddLayout(_endTitle.gameObject, 130f);
 
-        _endBody = MakeText(col, "Body", 36, TextAlignmentOptions.Center, new Color(0.85f, 0.88f, 0.92f));
+        _endBody = MakeText(col, "Body", 36, TextAlignmentOptions.Center, new Color(0.788f, 0.765f, 0.647f));
         AddLayout(_endBody.gameObject, 260f);
 
-        _endButton = MakeButton(col, "Exit", 80f);
+        _endButton = MakeButton(col, "Exit", 72f);
         _endButton.onClick.AddListener(OnEndButton);
+        _endRestart = MakeButton(col, "Restart", 80f);
+        _endRestart.onClick.AddListener(OnRestartRun);
+        _endRestart.gameObject.SetActive(false);
     }
 
     // ====================================================================
@@ -1190,7 +1250,7 @@ public class DayUI : MonoBehaviour
     }
 
     /// <summary>Отчёт открыт: управление, взаимодействие, стрельба и прицел выключаются.</summary>
-    private void LockPlayer()
+    public void LockPlayer()
     {
         if (player != null) player.enabled = false;
 
@@ -1283,6 +1343,7 @@ public class DayUI : MonoBehaviour
 
         strip = UiFx.Img(rt, "Accent", UiFx.Rounded(3), accent, true);
         var le = strip.gameObject.AddComponent<LayoutElement>();
+        strip.enabled = false;
         le.ignoreLayout = true;
         RectTransform sr = strip.rectTransform;
         sr.anchorMin = new Vector2(0f, 0f);
@@ -1334,11 +1395,11 @@ public class DayUI : MonoBehaviour
         btn.targetGraphic = img;
 
         ColorBlock c = btn.colors;
-        c.normalColor = new Color(0.16f, 0.20f, 0.26f, 1f);
-        c.highlightedColor = new Color(0.24f, 0.45f, 0.58f, 1f);
-        c.pressedColor = new Color(0.15f, 0.32f, 0.42f, 1f);
+        c.normalColor = new Color(0.09f, 0.09f, 0.071f, 1f);
+        c.highlightedColor = new Color(0.498f, 0.478f, 0.376f, 1f);
+        c.pressedColor = new Color(0.09f, 0.09f, 0.071f, 1f);
         c.selectedColor = c.normalColor;
-        c.disabledColor = new Color(0.10f, 0.11f, 0.13f, 0.7f);
+        c.disabledColor = new Color(0.09f, 0.09f, 0.071f, 0.7f);
         btn.colors = c;
 
         AddLayout(rt.gameObject, height);

@@ -6,7 +6,7 @@ public static class Loc
 {
     public static string T(string en, string ru)
     {
-        return PauseMenu.CurrentLanguage == PauseMenu.Language.English ? en : ru;
+        return en;
     }
 }
 
@@ -108,7 +108,7 @@ public static class GameState
         ExtraLines.Clear();   // журнал ответов каждого дня начинается с нуля
 
         // Страховка от софтлока: репликанта нельзя застрелить без патрона.
-        if (Ammo < 1) Ammo = 1;
+        
     }
 
     public static void NextDay()

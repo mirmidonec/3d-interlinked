@@ -17,18 +17,18 @@ public class InterrogationUI : MonoBehaviour
 
     private const float PupilMin = 0.30f, PupilMax = 0.85f, DelayMax = 3.5f;
 
-    private static readonly Color Cyan = new Color(0.25f, 0.85f, 1f);
-    private static readonly Color Orange = new Color(1f, 0.55f, 0.35f);
-    private static readonly Color Green = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color Red = new Color(1f, 0.42f, 0.42f);
-    private static readonly Color Amber = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color Violet = new Color(0.72f, 0.55f, 1f);
-    private static readonly Color PanelBg = new Color(0.03f, 0.05f, 0.08f, 0.90f);
-    private static readonly Color TextMain = new Color(0.90f, 0.93f, 0.96f);
-    private static readonly Color TextDim = new Color(0.55f, 0.60f, 0.67f);
-    private static readonly Color CardBg = new Color(1f, 1f, 1f, 0.045f);
-    private static readonly Color BtnN = new Color(0.14f, 0.20f, 0.27f, 1f);
-    private static readonly Color BtnH = new Color(0.24f, 0.45f, 0.58f, 1f);
+    private static readonly Color Cyan = new Color(0.788f, 0.765f, 0.647f);
+    private static readonly Color Orange = new Color(0.788f, 0.557f, 0.165f);
+    private static readonly Color Green = new Color(0.431f, 0.561f, 0.306f);
+    private static readonly Color Red = new Color(0.557f, 0.29f, 0.224f);
+    private static readonly Color Amber = new Color(0.788f, 0.557f, 0.165f);
+    private static readonly Color Violet = new Color(0.788f, 0.557f, 0.165f);
+    private static readonly Color PanelBg = new Color(0.09f, 0.09f, 0.071f, 0.90f);
+    private static readonly Color TextMain = new Color(0.788f, 0.765f, 0.647f);
+    private static readonly Color TextDim = new Color(0.498f, 0.478f, 0.376f);
+    private static readonly Color CardBg = new Color(0.788f, 0.765f, 0.647f, 0.045f);
+    private static readonly Color BtnN = new Color(0.09f, 0.09f, 0.071f, 1f);
+    private static readonly Color BtnH = new Color(0.498f, 0.478f, 0.376f, 1f);
 
     private DialogueSystem _ds;
     private CaseFile _c;
@@ -324,7 +324,7 @@ public class InterrogationUI : MonoBehaviour
 
     public void ShowReading(int chip, QuestionDef q, Reading rd)
     {
-        _hint.text = "<color=#7F8A96>" + (q.IsFact ? Loc.T("FACT", "ФАКТ") : StimName(q.type) + " | " + IntName(q.intensity)) + "</color>\n" + BuildHint(rd);
+        _hint.text = "<color=#7F7A60>" + (q.IsFact ? Loc.T("FACT", "ФАКТ") : StimName(q.type) + " | " + IntName(q.intensity)) + "</color>\n" + BuildHint(rd).Split(new[] { "  " }, StringSplitOptions.None)[0];
     }
 
     private string BuildHint(Reading rd)
@@ -502,7 +502,7 @@ public class InterrogationUI : MonoBehaviour
 
             if (hit) hits++;
             _pips[i].color = hit ? Green : Red;
-            _calibFeedback.text = hit ? Loc.T("<color=#7CFC9A>LOCKED</color>", "<color=#7CFC9A>ЗАХВАТ</color>") : Loc.T("<color=#FF6B6B>MISSED</color>", "<color=#FF6B6B>МИМО</color>");
+            _calibFeedback.text = hit ? Loc.T("<color=#6E8F4E>LOCKED</color>", "<color=#6E8F4E>ЗАХВАТ</color>") : Loc.T("<color=#8E4A39>MISSED</color>", "<color=#8E4A39>МИМО</color>");
             StartCoroutine(UiFx.Punch(_pips[i].transform, 0.5f, 0.3f));
             yield return new WaitForSecondsRealtime(0.45f);
         }
@@ -539,7 +539,7 @@ public class InterrogationUI : MonoBehaviour
         }
 
         float frac = inBand / duration;
-        _calibFeedback.text = frac >= 0.6f ? Loc.T("<color=#7CFC9A>BROKEN</color>", "<color=#7CFC9A>СЛОМЛЕН</color>") : Loc.T("<color=#FF6B6B>HELD</color>", "<color=#FF6B6B>ВЫДЕРЖАЛ</color>");
+        _calibFeedback.text = frac >= 0.6f ? Loc.T("<color=#6E8F4E>BROKEN</color>", "<color=#6E8F4E>СЛОМЛЕН</color>") : Loc.T("<color=#8E4A39>HELD</color>", "<color=#8E4A39>ВЫДЕРЖАЛ</color>");
         yield return new WaitForSecondsRealtime(0.7f);
         yield return MiniOut();
         _calibrating = false;
@@ -584,7 +584,7 @@ public class InterrogationUI : MonoBehaviour
         }
 
         bool ok = typed == code;
-        _calibFeedback.text = ok ? Loc.T("<color=#7CFC9A>ACCESS GRANTED</color>", "<color=#7CFC9A>ДОСТУП ОТКРЫТ</color>") : Loc.T("<color=#FF6B6B>ACCESS DENIED</color>", "<color=#FF6B6B>ДОСТУП ЗАПРЕЩЁН</color>");
+        _calibFeedback.text = ok ? Loc.T("<color=#6E8F4E>ACCESS GRANTED</color>", "<color=#6E8F4E>ДОСТУП ОТКРЫТ</color>") : Loc.T("<color=#8E4A39>ACCESS DENIED</color>", "<color=#8E4A39>ДОСТУП ЗАПРЕЩЁН</color>");
         yield return new WaitForSecondsRealtime(0.8f);
         yield return MiniOut();
         _calibrating = false;
@@ -601,7 +601,7 @@ public class InterrogationUI : MonoBehaviour
         _pips = new Image[n];
         for (int i = 0; i < n; i++)
         {
-            _pips[i] = UiFx.Img(_calibPips, "Pip", UiFx.Circle(), new Color(1f, 1f, 1f, 0.15f));
+            _pips[i] = UiFx.Img(_calibPips, "Pip", UiFx.Circle(), new Color(0.788f, 0.765f, 0.647f, 0.15f));
             UiFx.Layout(_pips[i].gameObject, 22f, 22f, 22f, 22f);
         }
     }
@@ -611,7 +611,7 @@ public class InterrogationUI : MonoBehaviour
         int[] cnt = new int[6];
         int unreadable = 0;
         var sb = new StringBuilder();
-        sb.AppendLine("<color=#7F8A96>#<pos=7%>" + Loc.T("QUESTION", "ВОПРОС") + "<pos=50%>" + Loc.T("RESULT", "РЕЗУЛЬТАТ") + "</color>");
+        sb.AppendLine("<color=#7F7A60>#<pos=7%>" + Loc.T("QUESTION", "ВОПРОС") + "<pos=50%>" + Loc.T("RESULT", "РЕЗУЛЬТАТ") + "</color>");
 
         foreach (RoundResult r in c.results)
         {
@@ -621,7 +621,7 @@ public class InterrogationUI : MonoBehaviour
             {
                 case EvidenceState.Confirmed:
                     cnt[(int)rd.confirmedTell]++;
-                    res = "<color=" + Hex(Red) + "><b>" + Loc.T("CAUGHT: ", "ПОЙМАНО: ") + AnomalyName(rd.confirmedTell) + "</b></color>";
+                    res = "<color=" + Hex(Red) + ">" + Loc.T("CAUGHT: ", "ПОЙМАНО: ") + AnomalyName(rd.confirmedTell) + "</color>";
                     break;
                 case EvidenceState.Anomaly:
                     cnt[(int)rd.anomaly]++;
@@ -650,7 +650,7 @@ public class InterrogationUI : MonoBehaviour
         int ver = 0, fl = 0;
         foreach (FactDef f in c.facts) { if (f.verified) ver++; if (f.flagged) fl++; }
         sb.AppendLine(Loc.T("Verified records: ", "Проверено записей: ") + ver + "   " + Loc.T("Flagged: ", "Отмечено: ") + fl + "   " + Loc.T("Voice: ", "Голос: ") + (GameState.TapeAnalyzed ? Loc.T("analyzed", "проанализирован") : Loc.T("not analyzed", "не анализирован")));
-        sb.Append("<size=80%><color=#7F8A96>" + Loc.T("Flag every dossier row you believe is a real contradiction. False flags cost money.", "Отметьте строки досье, где видите реальное противоречие. Ложные отметки стоят денег.") + "</color></size>");
+        sb.Append("<size=80%><color=#7F7A60>" + Loc.T("Flag every dossier row you believe is a real contradiction. False flags cost money.", "Отметьте строки досье, где видите реальное противоречие. Ложные отметки стоят денег.") + "</color></size>");
 
         _summary.text = sb.ToString();
     }
@@ -697,7 +697,7 @@ public class InterrogationUI : MonoBehaviour
 
     private void RefreshCase(float t)
     {
-        SetT(_timeText, Loc.T("TIME ", "ВРЕМЯ ") + _c.time + " / " + _c.timeMax);
+        SetT(_timeText, _c.time + "/" + _c.timeMax);
         _timeText.color = _c.time <= 2 ? Red : TextMain;
 
         for (int i = 0; i < _chipBg.Length; i++)
@@ -718,7 +718,7 @@ public class InterrogationUI : MonoBehaviour
                     case EvidenceState.Anomaly: tx = Amber; bg = new Color(Amber.r, Amber.g, Amber.b, 0.24f); break;
                     case EvidenceState.Confirmed: tx = Red; bg = new Color(Red.r, Red.g, Red.b, 0.38f); break;
                     case EvidenceState.Unreliable: tx = Violet; bg = new Color(Violet.r, Violet.g, Violet.b, 0.22f); break;
-                    default: tx = TextMain; bg = new Color(1f, 1f, 1f, 0.12f); break;
+                    default: tx = TextMain; bg = new Color(0.788f, 0.765f, 0.647f, 0.12f); break;
                 }
             }
             _chipBg[i].color = bg;
@@ -744,12 +744,12 @@ public class InterrogationUI : MonoBehaviour
             if (f.verified)
                 off = "<color=" + Hex(Green) + ">" + (f.officialOriginal != f.official ? "<s>" + f.officialOriginal + "</s> " : "") + f.official + "</color>";
             SetT(r.off, off);
-            SetT(r.claims, f.claims.Count == 0 ? "<color=#55606B>-</color>" : string.Join(" > ", f.claims));
+            SetT(r.claims, f.claims.Count == 0 ? "<color=#171712>-</color>" : "> " + string.Join(" > ", f.claims));
             r.ask.interactable = can;
             r.ver.interactable = can && !f.verified && !f.locked;
             r.flag.interactable = _ds == null || !_ds.IsDone;
-            SetBtn(r.flag, f.flagged ? new Color(0.6f, 0.15f, 0.18f, 1f) : BtnN, f.flagged ? new Color(0.85f, 0.25f, 0.28f, 1f) : BtnH);
-            SetT(r.flag.GetComponentInChildren<TMP_Text>(), f.flagged ? Loc.T("FLAGGED", "ОТМЕЧЕНО") : Loc.T("FLAG", "ОТМЕТИТЬ"));
+            SetBtn(r.flag, f.flagged ? new Color(0.557f, 0.29f, 0.224f, 1f) : BtnN, f.flagged ? new Color(0.557f, 0.29f, 0.224f, 1f) : BtnH);
+            SetT(r.flag.GetComponentInChildren<TMP_Text>(), f.flagged ? Loc.T("Flagged", "ОТМЕЧЕНО") : Loc.T("Flag", "ОТМЕТИТЬ"));
         }
 
         bool act = _menuActive && !_calibrating;
@@ -781,7 +781,7 @@ public class InterrogationUI : MonoBehaviour
 
     private string DeltaText(float d, string fmt, float err, float exp)
     {
-        string first = _baseKnown ? Signed(d, fmt) + " " + Loc.T("from base", "от нормы") + "  ±" + err.ToString(fmt) : Loc.T("no baseline", "нет нормы");
+        string first = _baseKnown ? Signed(d, fmt) + "  ±" + err.ToString(fmt) : Loc.T("no baseline", "нет нормы");
         string second = _hasExp ? "exp " + Signed(exp, fmt) : "exp --";
         return first + "\n<color=" + Hex(Amber) + ">" + second + "</color>";
     }
@@ -810,7 +810,7 @@ public class InterrogationUI : MonoBehaviour
 
         float beat = Mathf.Exp(-Mathf.Pow((ph - 0.27f) / 0.07f, 2f));
         _heart.transform.localScale = Vector3.one * (1f + 0.45f * beat);
-        _heart.color = Color.Lerp(new Color(1f, 0.35f, 0.4f), Red, act);
+        _heart.color = Color.Lerp(new Color(0.557f, 0.29f, 0.224f), Red, act);
         float rk = Mathf.Clamp01(_beatT / 0.6f);
         _ripple.transform.localScale = Vector3.one * (1f + 1.2f * UiFx.EaseOutCubic(rk));
         _ripple.color = new Color(Red.r, Red.g, Red.b, (1f - rk) * 0.55f);
@@ -849,13 +849,13 @@ public class InterrogationUI : MonoBehaviour
             kn && _hasExp ? Mathf.InverseLerp(10f, 26f, _bB + _eB) : -1f, c);
 
         if (_irisImg != null)
-            _irisImg.color = Color.Lerp(new Color(0.20f, 0.70f, 0.90f), new Color(0.95f, 0.25f, 0.25f), act);
+            _irisImg.color = Color.Lerp(new Color(0.788f, 0.765f, 0.647f), new Color(0.557f, 0.29f, 0.224f), act);
         if (_ring1 != null) _ring1.localRotation = Quaternion.Euler(0f, 0f, -t * (14f + 40f * act));
         if (_ring2 != null) _ring2.localRotation = Quaternion.Euler(0f, 0f, t * 9f);
 
         Color lc = _drift ? Amber : Red;
         _liveDot.color = new Color(lc.r, lc.g, lc.b, 0.35f + 0.65f * (0.5f + 0.5f * Mathf.Sin(t * (_drift ? 12f : 4f))));
-        SetT(_liveText, _drift ? Loc.T("SIGNAL DRIFT", "ПОМЕХИ") : Loc.T("LIVE", "ЭФИР"));
+        SetT(_liveText, _drift ? Loc.T("SIGNAL DRIFT", "ПОМЕХИ") : Loc.T("Live", "ЭФИР"));
         _liveText.color = _drift ? Amber : TextDim;
 
         float vTarget = _drift ? 0.10f + 0.05f * Mathf.Sin(t * 7f) : 0f;
@@ -949,7 +949,7 @@ public class InterrogationUI : MonoBehaviour
     private RectTransform Pill(Transform parent, out Image bg, out TMP_Text label, int size)
     {
         RectTransform pill = UiFx.Rect("Pill", parent);
-        bg = UiFx.Panel(pill, new Color(1f, 1f, 1f, 0.1f), 11);
+        bg = UiFx.Panel(pill, new Color(0.788f, 0.765f, 0.647f, 0.1f), 11);
         var ph = pill.gameObject.AddComponent<HorizontalLayoutGroup>();
         ph.padding = new RectOffset(12, 12, 3, 3);
         ph.childAlignment = TextAnchor.MiddleCenter;
@@ -959,8 +959,8 @@ public class InterrogationUI : MonoBehaviour
         ph.childForceExpandHeight = false;
         UiFx.Layout(pill.gameObject, minH: 24f, prefH: 24f);
         label = UiFx.Text(pill, "Text", size, TextAlignmentOptions.Center, Green, font);
-        label.fontStyle = FontStyles.Bold;
-        label.characterSpacing = 2f;
+        
+        label.characterSpacing = 0f;
         label.enableWordWrapping = false;
         return pill;
     }
@@ -981,12 +981,12 @@ public class InterrogationUI : MonoBehaviour
         c.highlightedColor = hv;
         c.pressedColor = Color.Lerp(n, Color.black, 0.3f);
         c.selectedColor = n;
-        c.disabledColor = new Color(0.1f, 0.1f, 0.12f, 0.5f);
+        c.disabledColor = new Color(0.09f, 0.09f, 0.071f, 0.5f);
         b.colors = c;
 
         UiFx.Layout(rt.gameObject, w, h, w, h);
         TMP_Text l = UiFx.Text(rt, "L", size, TextAlignmentOptions.Center, Color.white, font);
-        l.fontStyle = FontStyles.Bold;
+        
         l.enableWordWrapping = false;
         l.text = txt;
         UiFx.Stretch(l.rectTransform);
@@ -994,94 +994,53 @@ public class InterrogationUI : MonoBehaviour
         return b;
     }
 
-    private Bar MakeBar(Transform parent, string label)
+    private Bar MakeBar(Transform parent, string label, float y)
     {
+        At(parent, 28, y, 290, 34, PixelTheme.Dim).text = label;
+        RectTransform bar = UiFx.Rect("Bar", parent);
+        P(bar, 276, y - 10, 290, 20);
+        PixelTheme.Frame(bar);
         var b = new Bar();
-        RectTransform row = Row(parent, 28f);
-        TMP_Text l = UiFx.Text(row, "L", 19, TextAlignmentOptions.MidlineLeft, TextDim, font);
-        l.text = label;
-        l.characterSpacing = 2f;
-        l.enableWordWrapping = false;
-        UiFx.Layout(l.gameObject, 170f, 26f, 170f, 26f);
-
-        RectTransform bar = UiFx.Rect("Bar", row);
-        UiFx.Panel(bar, new Color(1f, 1f, 1f, 0.07f), 7);
-        UiFx.Layout(bar.gameObject, minW: 60f, minH: 14f, prefH: 14f, flexW: 1f);
-        b.fill = UiFx.Img(bar, "Fill", UiFx.Rounded(7), Cyan, true);
-        b.fill.rectTransform.anchorMin = Vector2.zero;
-        b.fill.rectTransform.anchorMax = new Vector2(0.02f, 1f);
-        b.fill.rectTransform.offsetMin = Vector2.zero;
-        b.fill.rectTransform.offsetMax = Vector2.zero;
-
-        b.val = UiFx.Text(row, "V", 20, TextAlignmentOptions.MidlineRight, Color.white, font);
-        b.val.enableWordWrapping = false;
-        UiFx.Layout(b.val.gameObject, 80f, 26f, 80f, 26f);
+        b.fill = UiFx.Img(bar, "Fill", UiFx.Rounded(0), PixelTheme.Text);
+        UiFx.Stretch(b.fill.rectTransform);
+        b.val = At(parent, 572, y, 76, 28, PixelTheme.Text, TextAlignmentOptions.MidlineRight);
+        b.val.fontSize = 22;
         return b;
     }
 
     private void BuildLeft()
     {
-        _left = UiFx.Rect("Left", _canvasRt);
-        UiFx.Anchor(_left, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -40f), new Vector2(620f, 0f));
-        var v = _left.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.spacing = 14f;
-        v.childAlignment = TextAnchor.UpperLeft;
-        v.childControlWidth = true;
-        v.childControlHeight = true;
-        v.childForceExpandWidth = true;
-        v.childForceExpandHeight = false;
-        var fit = _left.gameObject.AddComponent<ContentSizeFitter>();
-        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        _left = Box(_canvasRt, "Left", 36, 32, 668, 910);
+        _caseP = _left;
+        _dossP = _left;
+        _caseTitle = At(_left, 28, 34, 380, 34, PixelTheme.Text);
+        _timeText = At(_left, 420, 34, 220, 34, Amber, TextAlignmentOptions.MidlineRight);
+        _bAg = MakeBar(_left, "Agitation", 99);
+        _bRp = MakeBar(_left, "Trust", 143);
+        _bCal = MakeBar(_left, "Calibration", 187);
+        _hint = At(_left, 28, 243, 612, 64, Red);
+        _hint.enableWordWrapping = true;
+        _hint.enableAutoSizing = true;
+        _hint.fontSizeMin = 16;
+        _hint.fontSizeMax = 32;
+        _hint.text = "No measurements yet. [H] manual";
+        Line(_left, 281, 612);
+        Caption(_left, 28, 302, "Dossier");
+        Caption(_left, 331, 302, "Official");
+        Caption(_left, 460, 302, "Said");
+        _rowsRoot = UiFx.Rect("Rows", _left);
+        P(_rowsRoot, 0, 318, 668, 432);
+        _noteText = At(_left, 28, 776, 612, 44, Amber);
+        _noteText.fontSize = 20;
+        _chipsRow = UiFx.Rect("Chips", _left);
+        P(_chipsRow, 56, 802, 560, 94);
+    }
 
-        _caseP = VPanel(_left, "Case", 22, 22, 16, 16, 10f);
-        RectTransform head = Row(_caseP, 30f);
-        _caseTitle = UiFx.Text(head, "Title", 22, TextAlignmentOptions.MidlineLeft, Cyan, font);
-        _caseTitle.characterSpacing = 4f;
-        _caseTitle.enableWordWrapping = false;
-        UiFx.Layout(_caseTitle.gameObject, flexW: 1f);
-        _timeText = UiFx.Text(head, "Time", 24, TextAlignmentOptions.MidlineRight, TextMain, font);
-        _timeText.fontStyle = FontStyles.Bold;
-        _timeText.enableWordWrapping = false;
-        UiFx.Layout(_timeText.gameObject, 200f, 30f, 200f, 30f);
-
-        _chipsRow = Row(_caseP, 54f);
-        _chipsRow.GetComponent<HorizontalLayoutGroup>().spacing = 6f;
-
-        _bAg = MakeBar(_caseP, Loc.T("AGITATION", "АГИТАЦИЯ"));
-        _bRp = MakeBar(_caseP, Loc.T("TRUST", "ДОВЕРИЕ"));
-        _bCal = MakeBar(_caseP, Loc.T("CALIBRATION", "КАЛИБРОВКА"));
-
-        Image div = UiFx.Img(_caseP, "Divider", null, new Color(1f, 1f, 1f, 0.08f));
-        UiFx.Layout(div.gameObject, minH: 2f, prefH: 2f);
-
-        _hint = UiFx.Text(_caseP, "Hint", 21, TextAlignmentOptions.TopLeft, TextMain, font);
-        _hint.text = Loc.T("No measurements yet. Press [H] for the field manual.", "Измерений пока нет. Нажмите [H] для полевого справочника.");
-        UiFx.Layout(_hint.gameObject, minH: 76f);
-
-        _dossP = VPanel(_left, "Dossier", 22, 22, 16, 16, 8f);
-        RectTransform dh = Row(_dossP, 30f);
-        TMP_Text dt = UiFx.Text(dh, "Title", 22, TextAlignmentOptions.MidlineLeft, Cyan, font);
-        dt.text = Loc.T("DOSSIER", "ДОСЬЕ");
-        dt.characterSpacing = 4f;
-        UiFx.Layout(dt.gameObject, flexW: 1f);
-        TMP_Text dk = UiFx.Text(dh, "Keys", 16, TextAlignmentOptions.MidlineRight, TextDim, font);
-        dk.text = Loc.T("OFFICIAL  |  SAID", "ОФИЦИАЛЬНО  |  СКАЗАЛ");
-        dk.enableWordWrapping = false;
-        UiFx.Layout(dk.gameObject, 300f, 26f, 300f, 26f);
-
-        _rowsRoot = UiFx.Rect("Rows", _dossP);
-        var rv = _rowsRoot.gameObject.AddComponent<VerticalLayoutGroup>();
-        rv.spacing = 6f;
-        rv.childControlWidth = true;
-        rv.childControlHeight = true;
-        rv.childForceExpandWidth = true;
-        rv.childForceExpandHeight = false;
-
-        _noteText = UiFx.Text(_dossP, "Note", 19, TextAlignmentOptions.TopLeft, Amber, font);
-        UiFx.Layout(_noteText.gameObject, minH: 48f);
-
-        var anim = _left.gameObject.AddComponent<CanvasGroup>();
-        anim.alpha = 1f;
+    private void Caption(Transform parent, float x, float y, string text)
+    {
+        TMP_Text t = At(parent, x, y, 160, 24, PixelTheme.Dim);
+        t.fontSize = 20;
+        t.text = text;
     }
 
     private void BuildChips(int total)
@@ -1106,10 +1065,10 @@ public class InterrogationUI : MonoBehaviour
         for (int i = 0; i < total; i++)
         {
             RectTransform c = UiFx.Rect("Chip", _chipsRow);
-            _chipBg[i] = UiFx.Panel(c, new Color(1f, 1f, 1f, 0.05f), 12);
+            _chipBg[i] = UiFx.Panel(c, new Color(0.788f, 0.765f, 0.647f, 0.05f), 12);
             UiFx.Layout(c.gameObject, 48f, 50f, 48f, 50f);
             TMP_Text w = UiFx.Text(c, "Word", 15, TextAlignmentOptions.Center, TextDim, font);
-            w.fontStyle = FontStyles.Bold;
+            
             w.enableWordWrapping = false;
             w.text = "-";
             UiFx.Stretch(w.rectTransform);
@@ -1119,46 +1078,32 @@ public class InterrogationUI : MonoBehaviour
 
     private void BuildRows()
     {
-        for (int i = _rowsRoot.childCount - 1; i >= 0; i--)
-        {
-            _rowsRoot.GetChild(i).gameObject.SetActive(false);
-            Destroy(_rowsRoot.GetChild(i).gameObject);
-        }
+        foreach (Transform child in _rowsRoot) Destroy(child.gameObject);
         _rows.Clear();
-
         for (int i = 0; i < _c.facts.Count; i++)
         {
             var r = new DRow { f = _c.facts[i] };
             RectTransform row = UiFx.Rect("Fact", _rowsRoot);
-            UiFx.Panel(row, CardBg, 12);
-            var h = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            h.padding = new RectOffset(12, 8, 4, 4);
-            h.spacing = 8f;
-            h.childAlignment = TextAnchor.MiddleLeft;
-            h.childControlWidth = true;
-            h.childControlHeight = true;
-            h.childForceExpandWidth = false;
-            h.childForceExpandHeight = false;
-            UiFx.Layout(row.gameObject, minH: 54f, prefH: 54f);
-
-            r.label = UiFx.Text(row, "Label", 17, TextAlignmentOptions.MidlineLeft, TextDim, font);
-            r.label.text = r.f.Label;
-            r.label.characterSpacing = 1f;
-            UiFx.Layout(r.label.gameObject, 108f, 40f, 108f, 40f);
-
-            r.off = UiFx.Text(row, "Off", 20, TextAlignmentOptions.MidlineLeft, Color.white, font);
-            r.off.enableWordWrapping = false;
-            UiFx.Layout(r.off.gameObject, 92f, 40f, 92f, 40f);
-
-            r.claims = UiFx.Text(row, "Claims", 18, TextAlignmentOptions.MidlineLeft, Orange, font);
-            UiFx.Layout(r.claims.gameObject, minW: 40f, minH: 40f, flexW: 1f);
-
+            P(row, 0, i * 72, 668, 72);
+            r.label = At(row, 28, 18, 290, 34, PixelTheme.Dim);
+            r.label.text = r.f.Label.Substring(0, 1) + r.f.Label.Substring(1).ToLower();
+            r.label.enableAutoSizing = true;
+            r.label.fontSizeMin = 18;
+            r.label.fontSizeMax = 32;
+            r.off = At(row, 331, 18, 125, 34, PixelTheme.Text);
+            r.off.enableAutoSizing = true;
+            r.off.fontSizeMin = 16;
+            r.off.fontSizeMax = 32;
+            r.claims = At(row, 460, 18, 190, 34, Amber);
+            r.claims.enableAutoSizing = true;
+            r.claims.fontSizeMin = 14;
+            r.claims.fontSizeMax = 32;
             int idx = i;
-            r.ask = SmallBtn(row, Loc.T("ASK", "СПРОСИТЬ"), 66f, 38f, 14, BtnN, BtnH);
+            r.ask = Small(row, 331, "Ask");
+            r.ver = Small(row, 434, "Check");
+            r.flag = Small(row, 537, "Flag");
             r.ask.onClick.AddListener(() => Act(ActionKind.Ask, idx));
-            r.ver = SmallBtn(row, Loc.T("CHECK", "ПРОВЕРИТЬ"), 72f, 38f, 14, BtnN, BtnH);
             r.ver.onClick.AddListener(() => Act(ActionKind.Verify, idx));
-            r.flag = SmallBtn(row, Loc.T("FLAG", "ОТМЕТИТЬ"), 78f, 38f, 14, BtnN, BtnH);
             FactDef fd = r.f;
             r.flag.onClick.AddListener(() => { if (_ds == null || !_ds.IsDone) fd.flagged = !fd.flagged; });
             _rows.Add(r);
@@ -1189,14 +1134,14 @@ public class InterrogationUI : MonoBehaviour
         }
         TMP_Text l = UiFx.Text(r1, "Label", 19, TextAlignmentOptions.MidlineLeft, TextDim, font);
         l.text = label;
-        l.characterSpacing = 3f;
+        l.characterSpacing = 0f;
         l.enableWordWrapping = false;
         UiFx.Layout(l.gameObject, flexW: 1f);
         Pill(r1, out m.statusBg, out m.status, 14);
 
         RectTransform r2 = Row(m.card, 48f);
         m.value = UiFx.Text(r2, "Value", 38, TextAlignmentOptions.MidlineLeft, Color.white, font);
-        m.value.fontStyle = FontStyles.Bold;
+        
         m.value.enableWordWrapping = false;
         UiFx.Layout(m.value.gameObject, flexW: 1f);
         m.delta = UiFx.Text(r2, "Delta", 17, TextAlignmentOptions.MidlineRight, TextDim, font);
@@ -1209,7 +1154,7 @@ public class InterrogationUI : MonoBehaviour
     {
         RectTransform holder = UiFx.Rect("Gauge", parent);
         UiFx.Layout(holder.gameObject, minH: 16f, prefH: 16f);
-        UiFx.Panel(holder, new Color(1f, 1f, 1f, 0.05f), 8);
+        UiFx.Panel(holder, new Color(0.788f, 0.765f, 0.647f, 0.05f), 8);
 
         if (warn01 > 0f)
         {
@@ -1226,7 +1171,7 @@ public class InterrogationUI : MonoBehaviour
         g.fill.offsetMin = Vector2.zero;
         g.fill.offsetMax = Vector2.zero;
 
-        Image tb = UiFx.Img(holder, "TickBase", UiFx.Rounded(2), new Color(1f, 1f, 1f, 0.45f), true);
+        Image tb = UiFx.Img(holder, "TickBase", UiFx.Rounded(2), new Color(0.788f, 0.765f, 0.647f, 0.45f), true);
         g.tickBase = tb.rectTransform;
         g.tickBase.pivot = new Vector2(0.5f, 0.5f);
         g.tickBase.sizeDelta = new Vector2(3f, 6f);
@@ -1260,55 +1205,56 @@ public class InterrogationUI : MonoBehaviour
 
     private void BuildBio()
     {
-        _bio = VPanel(_canvasRt, "Biometrics", 20, 20, 14, 16, 8f);
-        UiFx.Anchor(_bio, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-40f, -40f), new Vector2(500f, 0f));
-        var fit = _bio.gameObject.AddComponent<ContentSizeFitter>();
-        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        RectTransform head = Row(_bio, 26f);
-        _liveDot = UiFx.Img(head, "Dot", UiFx.Circle(), Red);
-        UiFx.Layout(_liveDot.gameObject, 14f, 14f, 14f, 14f);
-        TMP_Text title = UiFx.Text(head, "Title", 21, TextAlignmentOptions.MidlineLeft, Cyan, font);
-        title.text = "PUPIL-READER";
-        title.characterSpacing = 4f;
-        UiFx.Layout(title.gameObject, flexW: 1f);
-        _liveText = UiFx.Text(head, "Live", 19, TextAlignmentOptions.MidlineRight, TextDim, font);
-        _liveText.text = Loc.T("LIVE", "ЭФИР");
-        _liveText.enableWordWrapping = false;
-        UiFx.Layout(_liveText.gameObject, minW: 170f, prefW: 170f);
-
-        RectTransform eyeHolder = UiFx.Rect("Eye", _bio);
-        UiFx.Layout(eyeHolder.gameObject, minH: 120f, prefH: 120f);
-        if (buildOwnEye) BuildEye(eyeHolder);
-
-        RectTransform chip = UiFx.Rect("Baseline", _bio);
-        UiFx.Panel(chip, new Color(1f, 1f, 1f, 0.07f), 14);
-        UiFx.Layout(chip.gameObject, minH: 32f, prefH: 32f);
-        _baseText = UiFx.Text(chip, "Text", 17, TextAlignmentOptions.Center, TextMain, font);
-        _baseText.characterSpacing = 1f;
-        _baseText.enableWordWrapping = false;
-        _baseText.text = Loc.T("BASELINE  not measured yet", "НОРМА  ещё не измерена");
-        UiFx.Stretch(_baseText.rectTransform);
-
+        _bio = Box(_canvasRt, "Biometrics", 1396, 52, 492, 720);
         _m = new Metric[5];
-        _m[0] = MakeMetric(Loc.T("PULSE", "ПУЛЬС"), true);
-        RectTransform ecgRt = UiFx.Rect("Ecg", _m[0].card);
-        _ecg = ecgRt.gameObject.AddComponent<EcgGraphic>();
-        _ecg.color = Cyan;
-        UiFx.Layout(ecgRt.gameObject, minH: 50f, prefH: 50f);
-
-        _m[1] = MakeMetric(Loc.T("PUPIL", "ЗРАЧОК"), false);
-        _m[1].gauge = MakeGauge(_m[1].card, 0f, 0f);
-        _m[2] = MakeMetric(Loc.T("RESPONSE DELAY", "ЗАДЕРЖКА ОТВЕТА"), false);
-        _m[2].gauge = MakeGauge(_m[2].card, Tuning.SlowLatency / DelayMax, Tuning.LagLatency / DelayMax);
-        _m[3] = MakeMetric(Loc.T("SKIN CONDUCTANCE", "КОЖНАЯ ПРОВОДИМОСТЬ"), false);
-        _m[3].gauge = MakeGauge(_m[3].card, 0f, 0f);
-        _m[4] = MakeMetric(Loc.T("BREATHING", "ДЫХАНИЕ"), false);
-        _m[4].gauge = MakeGauge(_m[4].card, 0f, 0f);
-
-        var anim = _bio.gameObject.AddComponent<UiPanelAnim>();
-        anim.slideFrom = new Vector2(90f, 0f);
-        anim.duration = 0.5f;
+        string[] names = { "Pulse", "Pupil", "Delay", "Skin", "Breath" };
+        float[] ys = { 47, 111, 215, 319, 383 };
+        for (int i = 0; i < 5; i++)
+        {
+            float y = ys[i];
+            At(_bio, 28, y, 110, 34, PixelTheme.Dim).text = names[i];
+            var m = new Metric();
+            m.statusBg = UiFx.Img(_bio, "Status", UiFx.Rounded(0), Color.clear, true);
+            P(m.statusBg.rectTransform, 138, y - 14, 108, 28);
+            m.status = UiFx.Text(m.statusBg.transform, "S", 18, TextAlignmentOptions.Center, PixelTheme.Text, font);
+            m.status.enableWordWrapping = false;
+            m.status.enableAutoSizing = true;
+            m.status.fontSizeMin = 10;
+            m.status.fontSizeMax = 18;
+            UiFx.Stretch(m.status.rectTransform);
+            m.delta = At(_bio, 250, y, 108, 40, PixelTheme.Dim);
+            m.delta.enableAutoSizing = true;
+            m.delta.fontSizeMin = 10;
+            m.delta.fontSizeMax = 17;
+            m.value = At(_bio, 363, y, 120, 34, PixelTheme.Text);
+            if (i > 0)
+            {
+                m.gauge = i == 2 ? MakeGauge(_bio, Tuning.SlowLatency / DelayMax, Tuning.LagLatency / DelayMax) : MakeGauge(_bio, 0f, 0f);
+                P((RectTransform)m.gauge.fill.parent, 28, y + 20, 436, 16);
+            }
+            _m[i] = m;
+        }
+        Line(_bio, 165, 436);
+        Line(_bio, 269, 436);
+        _heart = UiFx.Img(_bio, "Heart", UiFx.Rounded(0), Red);
+        P(_heart.rectTransform, 118, 40, 12, 12);
+        _ripple = UiFx.Img(_heart.transform, "Ripple", UiFx.Ring(0.1f), Color.clear);
+        UiFx.Stretch(_ripple.rectTransform);
+        RectTransform ecg = UiFx.Rect("Ecg", _bio);
+        P(ecg, 28, 436, 436, 64);
+        _ecg = ecg.gameObject.AddComponent<EcgGraphic>();
+        RectTransform eye = UiFx.Rect("Eye", _bio);
+        P(eye, 28, 512, 436, 120);
+        if (buildOwnEye) BuildEye(eye);
+        _baseText = At(_bio, 28, 650, 436, 28, PixelTheme.Text, TextAlignmentOptions.Center);
+        _baseText.enableAutoSizing = true;
+        _baseText.fontSizeMin = 10;
+        _baseText.fontSizeMax = 18;
+        _baseText.text = "Baseline not measured yet";
+        _liveDot = UiFx.Img(_bio, "Dot", UiFx.Rounded(0), Red);
+        P(_liveDot.rectTransform, 28, 684, 12, 12);
+        At(_bio, 50, 690, 260, 26, PixelTheme.Dim).text = "PUPIL-READER";
+        _liveText = At(_bio, 264, 690, 200, 26, PixelTheme.Dim, TextAlignmentOptions.MidlineRight);
     }
 
     private void BuildEye(RectTransform holder)
@@ -1323,17 +1269,17 @@ public class InterrogationUI : MonoBehaviour
         UiFx.Anchor(ring2.rectTransform, mid, mid, Vector2.zero, new Vector2(100f, 100f));
         _ring2 = ring2.rectTransform;
 
-        Image eyeball = UiFx.Img(holder, "Eyeball", UiFx.Circle(), new Color(0.92f, 0.95f, 0.98f));
+        Image eyeball = UiFx.Img(holder, "Eyeball", UiFx.Circle(), new Color(0.788f, 0.765f, 0.647f));
         UiFx.Anchor(eyeball.rectTransform, mid, mid, Vector2.zero, new Vector2(88f, 88f));
 
-        _irisImg = UiFx.Img(eyeball.transform, "Iris", UiFx.Circle(), new Color(0.20f, 0.70f, 0.90f));
+        _irisImg = UiFx.Img(eyeball.transform, "Iris", UiFx.Circle(), new Color(0.788f, 0.765f, 0.647f));
         UiFx.Anchor(_irisImg.rectTransform, mid, mid, Vector2.zero, new Vector2(58f, 58f));
         Image irisRing = UiFx.Img(_irisImg.transform, "IrisRing", UiFx.Ring(0.14f), new Color(0f, 0f, 0f, 0.35f));
         UiFx.Stretch(irisRing.rectTransform);
 
-        Image pupil = UiFx.Img(eyeball.transform, "Pupil", UiFx.Circle(), new Color(0.02f, 0.02f, 0.03f));
+        Image pupil = UiFx.Img(eyeball.transform, "Pupil", UiFx.Circle(), new Color(0.047f, 0.047f, 0.039f));
         UiFx.Anchor(pupil.rectTransform, mid, mid, Vector2.zero, new Vector2(50f, 50f));
-        Image glint = UiFx.Img(pupil.transform, "Glint", UiFx.Circle(), new Color(1f, 1f, 1f, 0.85f));
+        Image glint = UiFx.Img(pupil.transform, "Glint", UiFx.Circle(), new Color(0.788f, 0.765f, 0.647f, 0.85f));
         UiFx.Anchor(glint.rectTransform, mid, mid, new Vector2(9f, 9f), new Vector2(8f, 8f));
 
         _eye = holder.gameObject.AddComponent<EyeBehaviour>();
@@ -1347,8 +1293,8 @@ public class InterrogationUI : MonoBehaviour
         _dialogue.anchorMin = new Vector2(0f, 0f);
         _dialogue.anchorMax = new Vector2(1f, 0f);
         _dialogue.pivot = new Vector2(0.5f, 0f);
-        _dialogue.offsetMin = new Vector2(690f, 50f);
-        _dialogue.offsetMax = new Vector2(-580f, 300f);
+        _dialogue.offsetMin = new Vector2(728f, 104f);
+        _dialogue.offsetMax = new Vector2(-548f, 340f);
         UiFx.Panel(_dialogue, PanelBg, 22);
 
         _stripe = UiFx.Img(_dialogue, "Stripe", UiFx.Rounded(3), Cyan, true);
@@ -1359,11 +1305,11 @@ public class InterrogationUI : MonoBehaviour
         sr.sizeDelta = new Vector2(6f, -36f);
         sr.anchoredPosition = new Vector2(14f, 0f);
 
-        _speakerPill = UiFx.Img(_dialogue, "Pill", UiFx.Rounded(18), new Color(1f, 1f, 1f, 0.15f), true);
+        _speakerPill = UiFx.Img(_dialogue, "Pill", UiFx.Rounded(18), new Color(0.788f, 0.765f, 0.647f, 0.15f), true);
         UiFx.Anchor(_speakerPill.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(40f, -22f), new Vector2(280f, 36f));
         _speakerText = UiFx.Text(_speakerPill.transform, "Text", 21, TextAlignmentOptions.Center, Cyan, font);
-        _speakerText.fontStyle = FontStyles.Bold;
-        _speakerText.characterSpacing = 3f;
+        
+        _speakerText.characterSpacing = 0f;
         UiFx.Stretch(_speakerText.rectTransform);
 
         _dialogueText = UiFx.Text(_dialogue, "Text", 28, TextAlignmentOptions.TopLeft, TextMain, font);
@@ -1383,120 +1329,136 @@ public class InterrogationUI : MonoBehaviour
     private void BuildQuestions()
     {
         _questions = UiFx.Rect("Questions", _canvasRt);
-        _questions.anchorMin = new Vector2(0f, 0f);
-        _questions.anchorMax = new Vector2(1f, 0f);
-        _questions.pivot = new Vector2(0.5f, 0f);
-        _questions.offsetMin = new Vector2(690f, 50f);
-        _questions.offsetMax = new Vector2(-580f, 50f);
-
-        var v = _questions.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.spacing = 12f;
-        v.childAlignment = TextAnchor.LowerCenter;
-        v.childControlWidth = true;
-        v.childControlHeight = true;
-        v.childForceExpandWidth = true;
-        v.childForceExpandHeight = false;
-        var fit = _questions.gameObject.AddComponent<ContentSizeFitter>();
-        fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-        TMP_Text header = UiFx.Text(_questions, "Header", 19, TextAlignmentOptions.MidlineLeft, TextDim, font);
-        header.text = Loc.T("CHOOSE A QUESTION [1][2][3]  OR USE A TOOL. EVERY ACTION COSTS 1 TIME", "ВЫБЕРИ ВОПРОС [1][2][3] ИЛИ ИНСТРУМЕНТ. КАЖДОЕ ДЕЙСТВИЕ СТОИТ 1 ВРЕМЕНИ");
-        header.characterSpacing = 2f;
-        header.enableWordWrapping = false;
-        UiFx.Layout(header.gameObject, minH: 28f, prefH: 28f);
-
+        UiFx.Anchor(_questions, Vector2.zero, Vector2.zero, new Vector2(728, 28), new Vector2(644, 0));
+        Stack(_questions, 0, 20);
+        _questions.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        TMP_Text header = UiFx.Text(_questions, "Header", 18, TextAlignmentOptions.MidlineLeft, PixelTheme.Dim, font);
+        header.text = "Choose a question [1][2][3] or a tool. Each action costs 1 time";
+        header.enableAutoSizing = true;
+        header.fontSizeMin = 12;
+        header.fontSizeMax = 18;
+        UiFx.Layout(header.gameObject, minH: 24, prefH: 24);
+        RectTransform box = UiFx.Rect("Box", _questions);
+        UiFx.Panel(box, PixelTheme.Panel, 0);
+        Stack(box, 12, 4);
         _qButtons = new Button[3];
         _qLabels = new TMP_Text[3];
         _qTags = new TMP_Text[3];
-        for (int i = 0; i < 3; i++) _qButtons[i] = MakeQuestionCard(_questions, i);
-
+        for (int i = 0; i < 3; i++) _qButtons[i] = MakeQuestionCard(box, i);
         RectTransform bar = UiFx.Rect("Tools", _questions);
-        var h = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
-        h.spacing = 10f;
-        h.childControlWidth = true;
-        h.childControlHeight = true;
-        h.childForceExpandWidth = true;
-        h.childForceExpandHeight = true;
-        UiFx.Layout(bar.gameObject, minH: 56f, prefH: 56f);
-
-        _btnCal = SmallBtn(bar, Loc.T("RECALIBRATE [R]", "КАЛИБРОВКА [R]"), 150f, 56f, 18, new Color(0.10f, 0.30f, 0.40f, 1f), BtnH);
-        _btnPrs = SmallBtn(bar, Loc.T("PRESSURE [P]", "ДАВЛЕНИЕ [P]"), 150f, 56f, 18, new Color(0.45f, 0.25f, 0.08f, 1f), new Color(0.75f, 0.45f, 0.15f, 1f));
-        _btnVer = SmallBtn(bar, Loc.T("VERDICT [V]", "ВЕРДИКТ [V]"), 150f, 56f, 18, new Color(0.40f, 0.12f, 0.14f, 1f), new Color(0.75f, 0.2f, 0.24f, 1f));
-        _btnMan = SmallBtn(bar, Loc.T("MANUAL [H]", "СПРАВОЧНИК [H]"), 150f, 56f, 18, BtnN, BtnH);
+        UiFx.Layout(bar.gameObject, minH: 56, prefH: 56);
+        _btnCal = Tool(bar, 0, 172, "[R] calibr.", false);
+        _btnPrs = Tool(bar, 176, 144, "[P] press", false);
+        _btnMan = Tool(bar, 324, 160, "[H] manual", false);
+        _btnVer = Tool(bar, 488, 156, "[V] verdict", true);
         _btnCal.onClick.AddListener(() => Act(ActionKind.Calibrate, 0));
         _btnPrs.onClick.AddListener(() => Act(ActionKind.Pressure, 0));
-        _btnVer.onClick.AddListener(() => Act(ActionKind.Verdict, 0));
         _btnMan.onClick.AddListener(() => _manual.gameObject.SetActive(!_manual.gameObject.activeSelf));
-
-        var anim = _questions.gameObject.AddComponent<UiPanelAnim>();
-        anim.slideFrom = new Vector2(0f, -60f);
-        anim.duration = 0.4f;
+        _btnVer.onClick.AddListener(() => Act(ActionKind.Verdict, 0));
     }
 
     private Button MakeQuestionCard(Transform parent, int index)
     {
         RectTransform rt = UiFx.Rect("Question" + (index + 1), parent);
         var img = rt.gameObject.AddComponent<Image>();
-        img.sprite = UiFx.Rounded(16);
-        img.type = Image.Type.Sliced;
-        img.color = Color.white;
-        img.raycastTarget = true;
-
         var btn = rt.gameObject.AddComponent<Button>();
         btn.targetGraphic = img;
-        ColorBlock c = btn.colors;
-        c.normalColor = new Color(0.05f, 0.08f, 0.12f, 0.92f);
-        c.highlightedColor = new Color(0.10f, 0.28f, 0.38f, 0.98f);
-        c.pressedColor = new Color(0.08f, 0.20f, 0.28f, 1f);
-        c.selectedColor = c.normalColor;
-        c.disabledColor = new Color(0.05f, 0.06f, 0.08f, 0.6f);
-        btn.colors = c;
+        var h = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+        h.padding = new RectOffset(18, 12, 8, 8);
+        h.spacing = 14;
+        h.childAlignment = TextAnchor.MiddleLeft;
+        h.childControlWidth = h.childControlHeight = true;
+        h.childForceExpandWidth = h.childForceExpandHeight = false;
+        UiFx.Layout(rt.gameObject, minH: 72);
+        TMP_Text num = UiFx.Text(rt, "Num", 34, TextAlignmentOptions.MidlineLeft, PixelTheme.Text, font);
+        num.text = (index + 1).ToString();
+        UiFx.Layout(num.gameObject, 22, -1, 22);
+        RectTransform col = UiFx.Rect("Col", rt);
+        Stack(col, 0, 2);
+        UiFx.Layout(col.gameObject, flexW: 1);
+        _qTags[index] = UiFx.Text(col, "Tag", 16, TextAlignmentOptions.MidlineLeft, PixelTheme.Dim, font);
+        TMP_Text label = UiFx.Text(col, "Label", 30, TextAlignmentOptions.MidlineLeft, PixelTheme.Text, font);
+        label.enableAutoSizing = true;
+        label.fontSizeMin = 22;
+        label.fontSizeMax = 30;
+        _qLabels[index] = label;
+        btn.onClick.AddListener(() => Act(ActionKind.Question, index));
+        rt.gameObject.AddComponent<UiButtonFx>();
+        Plain(btn, Color.clear);
+        return btn;
+    }
 
+    private static void P(RectTransform rt, float x, float y, float w, float h)
+    {
+        UiFx.Anchor(rt, new Vector2(0, 1), new Vector2(0, 1), new Vector2(x, -y), new Vector2(w, h));
+    }
+
+    private RectTransform Box(Transform parent, string name, float x, float y, float w, float h)
+    {
+        RectTransform rt = UiFx.Rect(name, parent);
+        P(rt, x, y, w, h);
+        UiFx.Panel(rt, PixelTheme.Panel, 0);
+        return rt;
+    }
+
+    private TMP_Text At(Transform parent, float x, float cy, float w, float h, Color c, TextAlignmentOptions a = TextAlignmentOptions.MidlineLeft)
+    {
+        TMP_Text t = UiFx.Text(parent, "T", 34, a, c, font);
+        t.enableWordWrapping = false;
+        P(t.rectTransform, x, cy - h / 2, w, h);
+        return t;
+    }
+
+    private void Line(Transform parent, float y, float w)
+    {
+        P(UiFx.Img(parent, "Line", null, PixelTheme.Line).rectTransform, 28, y, w, 4);
+    }
+
+    private void Stack(RectTransform rt, int pad, float spacing)
+    {
         var v = rt.gameObject.AddComponent<VerticalLayoutGroup>();
-        v.padding = new RectOffset(90, 24, 8, 10);
-        v.spacing = 2f;
-        v.childAlignment = TextAnchor.MiddleLeft;
-        v.childControlWidth = true;
-        v.childControlHeight = true;
+        v.padding = new RectOffset(pad, pad, pad, pad);
+        v.spacing = spacing;
+        v.childControlWidth = v.childControlHeight = true;
         v.childForceExpandWidth = true;
         v.childForceExpandHeight = false;
-        UiFx.Layout(rt.gameObject, minH: 78f);
+    }
 
-        TMP_Text tag = UiFx.Text(rt, "Tag", 16, TextAlignmentOptions.MidlineLeft, TextDim, font);
-        tag.characterSpacing = 3f;
-        tag.enableWordWrapping = false;
-        UiFx.Layout(tag.gameObject, minH: 22f, prefH: 22f);
-        _qTags[index] = tag;
+    private static void Plain(Button b, Color normal)
+    {
+        ColorBlock c = b.colors;
+        c.normalColor = c.selectedColor = normal;
+        c.disabledColor = normal * 0.7f;
+        b.colors = c;
+        Transform f = b.transform.Find("PixelFrame");
+        if (f != null) f.gameObject.SetActive(false);
+    }
 
-        TMP_Text label = UiFx.Text(rt, "Label", 23, TextAlignmentOptions.MidlineLeft, TextMain, font);
-        UiFx.Layout(label.gameObject, flexW: 1f, minH: 34f);
-        _qLabels[index] = label;
+    private Button Small(Transform parent, float x, string text)
+    {
+        Button b = SmallBtn(parent, text, 90, 44, 22, PixelTheme.Panel, PixelTheme.Text);
+        P((RectTransform)b.transform, x, 0, 90, 44);
+        return b;
+    }
 
-        Image badge = UiFx.Img(rt, "Badge", UiFx.Rounded(12), new Color(Cyan.r, Cyan.g, Cyan.b, 0.18f), true);
-        UiFx.Layout(badge.gameObject).ignoreLayout = true;
-        RectTransform br = badge.rectTransform;
-        br.anchorMin = br.anchorMax = new Vector2(0f, 0.5f);
-        br.pivot = new Vector2(0f, 0.5f);
-        br.anchoredPosition = new Vector2(20f, 0f);
-        br.sizeDelta = new Vector2(48f, 48f);
+    private Button Tool(Transform parent, float x, float w, string text, bool red)
+    {
+        Button b = SmallBtn(parent, text, w, 56, 30, PixelTheme.Panel, PixelTheme.Text);
+        P((RectTransform)b.transform, x, 0, w, 56);
+        Plain(b, red ? PixelTheme.Red : Color.clear);
+        return b;
+    }
 
-        TMP_Text num = UiFx.Text(badge.transform, "Num", 28, TextAlignmentOptions.Center, Cyan, font);
-        num.fontStyle = FontStyles.Bold;
-        num.text = (index + 1).ToString();
-        UiFx.Stretch(num.rectTransform);
-
-        int captured = index;
-        btn.onClick.AddListener(() => Act(ActionKind.Question, captured));
-
-        rt.gameObject.AddComponent<UiButtonFx>();
-        return btn;
+    private string Info(float delta, float exp, string fmt)
+    {
+        return (_baseKnown ? Signed(delta, fmt) : "--") + (_hasExp ? " exp " + Signed(exp, fmt) : "");
     }
 
     private void BuildFinal()
     {
         _final = UiFx.Rect("Verdict", _canvasRt);
-        UiFx.Anchor(_final, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(55f, 0f), new Vector2(650f, 0f));
-        UiFx.Panel(_final, new Color(0.03f, 0.05f, 0.08f, 0.94f), 26);
+        UiFx.Anchor(_final, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(90f, 0f), new Vector2(650f, 0f));
+        UiFx.Panel(_final, new Color(0.09f, 0.09f, 0.071f, 0.94f), 26);
 
         var v = _final.gameObject.AddComponent<VerticalLayoutGroup>();
         v.padding = new RectOffset(30, 30, 24, 24);
@@ -1511,8 +1473,8 @@ public class InterrogationUI : MonoBehaviour
 
         TMP_Text title = UiFx.Text(_final, "Title", 48, TextAlignmentOptions.Center, Color.white, font);
         title.text = Loc.T("VERDICT", "ВЕРДИКТ");
-        title.fontStyle = FontStyles.Bold;
-        title.characterSpacing = 8f;
+        
+        title.characterSpacing = 0f;
         UiFx.Layout(title.gameObject, minH: 60f, prefH: 60f);
 
         TMP_Text sub = UiFx.Text(_final, "Sub", 22, TextAlignmentOptions.Center, TextDim, font);
@@ -1520,7 +1482,7 @@ public class InterrogationUI : MonoBehaviour
         UiFx.Layout(sub.gameObject, minH: 32f, prefH: 32f);
 
         RectTransform sumHolder = UiFx.Rect("Summary", _final);
-        UiFx.Panel(sumHolder, new Color(1f, 1f, 1f, 0.05f), 16);
+        UiFx.Panel(sumHolder, new Color(0.788f, 0.765f, 0.647f, 0.05f), 16);
         UiFx.Layout(sumHolder.gameObject, minH: 360f, prefH: 360f);
         _summary = UiFx.Text(sumHolder, "Text", 20, TextAlignmentOptions.TopLeft, TextMain, font);
         _summary.enableWordWrapping = false;
@@ -1536,12 +1498,12 @@ public class InterrogationUI : MonoBehaviour
         UiFx.Layout(btnRow.gameObject, minH: 110f, prefH: 110f);
 
         _replicantBtn = MakeBigButton(btnRow, Loc.T("REPLICANT", "РЕПЛИКАНТ"), Loc.T("A machine", "Машина"),
-            new Color(0.45f, 0.10f, 0.12f, 1f), new Color(0.80f, 0.20f, 0.24f, 1f));
+            new Color(0.557f, 0.29f, 0.224f, 1f), new Color(0.557f, 0.29f, 0.224f, 1f));
         _humanBtn = MakeBigButton(btnRow, Loc.T("HUMAN", "ЧЕЛОВЕК"), Loc.T("A living person", "Живой человек"),
-            new Color(0.08f, 0.35f, 0.18f, 1f), new Color(0.16f, 0.62f, 0.32f, 1f));
+            new Color(0.431f, 0.561f, 0.306f, 1f), new Color(0.431f, 0.561f, 0.306f, 1f));
 
         _tapeBtn = MakeBigButton(_final, Loc.T("ANALYZE VOICE  (-1 TIME)", "АНАЛИЗ ГОЛОСА  (-1 ВРЕМЯ)"), null,
-            new Color(0.40f, 0.30f, 0.06f, 1f), new Color(0.75f, 0.56f, 0.12f, 1f));
+            new Color(0.788f, 0.557f, 0.165f, 1f), new Color(0.788f, 0.557f, 0.165f, 1f));
         UiFx.Layout(_tapeBtn.gameObject, minH: 60f, prefH: 60f);
 
         var anim = _final.gameObject.AddComponent<UiPanelAnim>();
@@ -1566,13 +1528,13 @@ public class InterrogationUI : MonoBehaviour
         c.highlightedColor = hover;
         c.pressedColor = Color.Lerp(normal, Color.black, 0.3f);
         c.selectedColor = normal;
-        c.disabledColor = new Color(0.1f, 0.1f, 0.1f, 0.6f);
+        c.disabledColor = new Color(0.09f, 0.09f, 0.071f, 0.6f);
         btn.colors = c;
 
         TMP_Text label = UiFx.Text(rt, "Label", subtitle != null ? 38 : 28, TextAlignmentOptions.Center, Color.white, font);
-        label.fontStyle = FontStyles.Bold;
-        label.characterSpacing = 4f;
-        label.text = subtitle != null ? title + "\n<size=48%><color=#FFFFFFB0>" + subtitle + "</color></size>" : title;
+        
+        label.characterSpacing = 0f;
+        label.text = subtitle != null ? title + "\n<size=48%><color=#C9C3A5B0>" + subtitle + "</color></size>" : title;
         UiFx.Stretch(label.rectTransform);
 
         rt.gameObject.AddComponent<UiButtonFx>();
@@ -1593,14 +1555,14 @@ public class InterrogationUI : MonoBehaviour
         _microRing.fillOrigin = (int)Image.Origin360.Top;
         _microRing.fillClockwise = false;
         TMP_Text bang = UiFx.Text(_microRt, "Mark", 64, TextAlignmentOptions.Center, Color.white, font);
-        bang.fontStyle = FontStyles.Bold;
+        
         bang.text = "!";
         UiFx.Stretch(bang.rectTransform);
         _microRt.gameObject.SetActive(false);
 
         _floatText = UiFx.Text(_canvasRt, "Float", 38, TextAlignmentOptions.Center, Color.white, font);
-        _floatText.fontStyle = FontStyles.Bold;
-        _floatText.characterSpacing = 3f;
+        
+        _floatText.characterSpacing = 0f;
         _floatText.enableWordWrapping = false;
         RectTransform fr = _floatText.rectTransform;
         fr.anchorMin = fr.anchorMax = new Vector2(0.5f, 0.55f);
@@ -1613,9 +1575,9 @@ public class InterrogationUI : MonoBehaviour
 
         RectTransform banner = UiFx.Rect("Banner", _canvasRt);
         UiFx.Anchor(banner, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -50f), new Vector2(900f, 70f));
-        UiFx.Panel(banner, new Color(0.03f, 0.05f, 0.08f, 0.96f), 22);
+        UiFx.Panel(banner, new Color(0.09f, 0.09f, 0.071f, 0.96f), 22);
         _bannerText = UiFx.Text(banner, "Text", 22, TextAlignmentOptions.Center, Amber, font);
-        _bannerText.fontStyle = FontStyles.Bold;
+        
         UiFx.Stretch(_bannerText.rectTransform, 20f, 20f, 0f, 0f);
         _bannerGroup = banner.gameObject.AddComponent<CanvasGroup>();
         _bannerGroup.alpha = 0f;
@@ -1632,7 +1594,7 @@ public class InterrogationUI : MonoBehaviour
 
         RectTransform panel = UiFx.Rect("Panel", calib);
         UiFx.Anchor(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820f, 0f));
-        UiFx.Panel(panel, new Color(0.03f, 0.05f, 0.08f, 0.97f), 26);
+        UiFx.Panel(panel, new Color(0.09f, 0.09f, 0.071f, 0.97f), 26);
         var pv = panel.gameObject.AddComponent<VerticalLayoutGroup>();
         pv.padding = new RectOffset(50, 50, 36, 36);
         pv.spacing = 18f;
@@ -1645,20 +1607,20 @@ public class InterrogationUI : MonoBehaviour
         pf.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         _miniTitle = UiFx.Text(panel, "Title", 42, TextAlignmentOptions.Center, Amber, font);
-        _miniTitle.fontStyle = FontStyles.Bold;
-        _miniTitle.characterSpacing = 6f;
+        
+        _miniTitle.characterSpacing = 0f;
         UiFx.Layout(_miniTitle.gameObject, minH: 58f, prefH: 58f);
 
         _miniSub = UiFx.Text(panel, "Sub", 23, TextAlignmentOptions.Center, TextDim, font);
         UiFx.Layout(_miniSub.gameObject, minH: 64f, prefH: 64f);
 
         _miniBig = UiFx.Text(panel, "Big", 96, TextAlignmentOptions.Center, Cyan, font);
-        _miniBig.fontStyle = FontStyles.Bold;
+        
         _miniBig.enableWordWrapping = false;
         UiFx.Layout(_miniBig.gameObject, minH: 120f, prefH: 120f);
 
         _miniTrack = UiFx.Rect("Track", panel);
-        UiFx.Panel(_miniTrack, new Color(1f, 1f, 1f, 0.07f), 16);
+        UiFx.Panel(_miniTrack, new Color(0.788f, 0.765f, 0.647f, 0.07f), 16);
         UiFx.Layout(_miniTrack.gameObject, minH: 64f, prefH: 64f);
 
         _zoneImg = UiFx.Img(_miniTrack, "Zone", UiFx.Rounded(12), new Color(Green.r, Green.g, Green.b, 0.35f), true);
@@ -1684,16 +1646,16 @@ public class InterrogationUI : MonoBehaviour
         UiFx.Layout(_calibPips.gameObject, minH: 28f, prefH: 28f);
 
         _calibFeedback = UiFx.Text(panel, "Feedback", 34, TextAlignmentOptions.Center, Color.white, font);
-        _calibFeedback.fontStyle = FontStyles.Bold;
-        _calibFeedback.characterSpacing = 5f;
+        
+        _calibFeedback.characterSpacing = 0f;
         UiFx.Layout(_calibFeedback.gameObject, minH: 48f, prefH: 48f);
     }
 
     private void BuildManual()
     {
         _manual = UiFx.Rect("Manual", _canvasRt);
-        UiFx.Anchor(_manual, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(55f, 0f), new Vector2(1000f, 0f));
-        UiFx.Panel(_manual, new Color(0.02f, 0.04f, 0.07f, 0.985f), 26);
+        UiFx.Anchor(_manual, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(90f, 0f), new Vector2(1000f, 0f));
+        UiFx.Panel(_manual, new Color(0.09f, 0.09f, 0.071f, 0.985f), 26);
         var v = _manual.gameObject.AddComponent<VerticalLayoutGroup>();
         v.padding = new RectOffset(40, 40, 28, 28);
         v.spacing = 12f;
@@ -1707,8 +1669,8 @@ public class InterrogationUI : MonoBehaviour
 
         TMP_Text title = UiFx.Text(_manual, "Title", 36, TextAlignmentOptions.Left, Cyan, font);
         title.text = Loc.T("FIELD MANUAL   [H] close", "ПОЛЕВОЙ СПРАВОЧНИК   [H] закрыть");
-        title.fontStyle = FontStyles.Bold;
-        title.characterSpacing = 4f;
+        
+        title.characterSpacing = 0f;
         UiFx.Layout(title.gameObject, minH: 48f, prefH: 48f);
 
         TMP_Text body = UiFx.Text(_manual, "Body", 22, TextAlignmentOptions.TopLeft, TextMain, font);

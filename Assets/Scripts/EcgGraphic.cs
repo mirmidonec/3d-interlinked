@@ -10,7 +10,7 @@ using UnityEngine.UI;
 public class EcgGraphic : MonoBehaviour
 {
     public float bpm = 75f;
-    public Color color = new Color(0.25f, 0.85f, 1f);
+    public Color color = new Color(0.788f, 0.765f, 0.647f);
     public float samplesPerSecond = 150f;
     public float amplitude = 0.40f;
     public float noise = 0.012f;

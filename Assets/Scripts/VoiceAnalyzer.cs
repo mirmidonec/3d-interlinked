@@ -36,12 +36,12 @@ public class VoiceAnalyzer : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip lockClip;
 
-    private static readonly Color Cyan = new Color(0.25f, 0.85f, 1f);
-    private static readonly Color Green = new Color(0.49f, 0.99f, 0.60f);
-    private static readonly Color Red = new Color(1f, 0.42f, 0.42f);
-    private static readonly Color Amber = new Color(1f, 0.78f, 0.34f);
-    private static readonly Color TextMain = new Color(0.90f, 0.93f, 0.96f);
-    private static readonly Color TextDim = new Color(0.55f, 0.60f, 0.67f);
+    private static readonly Color Cyan = new Color(0.788f, 0.765f, 0.647f);
+    private static readonly Color Green = new Color(0.431f, 0.561f, 0.306f);
+    private static readonly Color Red = new Color(0.557f, 0.29f, 0.224f);
+    private static readonly Color Amber = new Color(0.788f, 0.557f, 0.165f);
+    private static readonly Color TextMain = new Color(0.788f, 0.765f, 0.647f);
+    private static readonly Color TextDim = new Color(0.498f, 0.478f, 0.376f);
 
     private const int SW = 560;
     private const int SH = 240;
@@ -241,7 +241,7 @@ _stress = Mathf.Clamp(_stress + Random.Range(-err, err), 0f, 100f);
         for (int i = 0; i < TickCount; i++)
         {
             bool lit = (float)i / (TickCount - 1) <= v;
-            Color c = lit ? Color.Lerp(Cyan, qc, 0.6f) : new Color(1f, 1f, 1f, 0.16f);
+            Color c = lit ? Color.Lerp(Cyan, qc, 0.6f) : new Color(0.788f, 0.765f, 0.647f, 0.16f);
             _ticks[i].color = c;
         }
 
@@ -315,15 +315,15 @@ _caption.fontSize = 24;
                 float ny = (y / (float)(SH - 1)) * 2f - 1f;
                 float vig = 1f - 0.35f * (nx * nx + ny * ny) * 0.5f;
 
-                float r = 6f * vig, g = 11f * vig, b = 16f * vig;
+                float r = 12f, g = 12f, b = 10f;
 
                 bool gridV = x % 40 == 0;
                 bool gridH = y % 40 == 0;
                 bool center = y == SH / 2;
                 float line = center ? 0.22f : ((gridV || gridH) ? 0.08f : 0f);
-                r = Mathf.Lerp(r, 120f, line);
-                g = Mathf.Lerp(g, 200f, line);
-                b = Mathf.Lerp(b, 255f, line);
+                r = Mathf.Lerp(r, 107f, line);
+                g = Mathf.Lerp(g, 106f, line);
+                b = Mathf.Lerp(b, 87f, line);
 
                 _scopeBg[y * SW + x] = new Color32((byte)r, (byte)g, (byte)b, 255);
             }
@@ -347,7 +347,7 @@ _caption.fontSize = 24;
         System.Array.Copy(_scopeBg, _scopePx, _scopePx.Length);
 
         float q = hasTape ? _shownQ : 0f;
-        Color lineCol = hasTape ? QualityColor(q) : new Color(0.4f, 0.45f, 0.5f);
+        Color lineCol = hasTape ? QualityColor(q) : new Color(0.498f, 0.478f, 0.376f);
         float t = Time.unscaledTime;
         float amp = SH * 0.36f;
         float chaos = 1f - q;
@@ -437,12 +437,12 @@ _caption.fontSize = 24;
 
         _panel = UiFx.Rect("Panel", root);
         UiFx.Anchor(_panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1240f, 720f));
-        UiFx.Panel(_panel, new Color(0.03f, 0.05f, 0.08f, 0.97f), 28);
+        UiFx.Panel(_panel, new Color(0.09f, 0.09f, 0.071f, 0.97f), 28);
 
         // заголовок и статус
         TMP_Text title = Label(_panel, "Title", Loc.T("VOICE ANALYSIS", "АНАЛИЗ ГОЛОСА"), 32, TextAlignmentOptions.TopLeft, Color.white, 44f, 26f, 700f, 44f);
-        title.fontStyle = FontStyles.Bold;
-        title.characterSpacing = 6f;
+        
+        title.characterSpacing = 0f;
         Label(_panel, "Sub", Loc.T("Tune the frequency until the waveform turns clean", "Подстрой частоту, пока волна не станет чистой"),
               20, TextAlignmentOptions.TopLeft, TextDim, 44f, 72f, 800f, 28f);
 
@@ -451,18 +451,18 @@ _caption.fontSize = 24;
         chip.pivot = new Vector2(1f, 1f);
         chip.anchoredPosition = new Vector2(-44f, -30f);
         chip.sizeDelta = new Vector2(320f, 42f);
-        _chipBg = UiFx.Panel(chip, new Color(1f, 1f, 1f, 0.1f), 16);
+        _chipBg = UiFx.Panel(chip, new Color(0.788f, 0.765f, 0.647f, 0.1f), 16);
         _chipText = UiFx.Text(chip, "Text", 20, TextAlignmentOptions.Center, Amber, font);
-        _chipText.fontStyle = FontStyles.Bold;
-        _chipText.characterSpacing = 3f;
+        
+        _chipText.characterSpacing = 0f;
         _chipText.enableWordWrapping = false;
         UiFx.Stretch(_chipText.rectTransform);
 
         // осциллограмма
         RectTransform scope = UiFx.Rect("Scope", _panel);
         Place(scope, 44f, 116f, 700f, 330f);
-        UiFx.Panel(scope, new Color(0.02f, 0.03f, 0.05f, 1f), 18);
-        Label(scope, "ScopeLabel", Loc.T("OSCILLOSCOPE", "ОСЦИЛЛОГРАФ"), 14, TextAlignmentOptions.TopLeft, TextDim, 20f, 12f, 300f, 20f).characterSpacing = 4f;
+        UiFx.Panel(scope, new Color(0.047f, 0.047f, 0.039f, 1f), 18);
+        Label(scope, "ScopeLabel", Loc.T("OSCILLOSCOPE", "ОСЦИЛЛОГРАФ"), 14, TextAlignmentOptions.TopLeft, TextDim, 20f, 12f, 300f, 20f).characterSpacing = 0f;
 
         RectTransform scopeImgRt = UiFx.Rect("Wave", scope);
         UiFx.Stretch(scopeImgRt, 12f, 12f, 36f, 12f);
@@ -478,9 +478,9 @@ _caption.fontSize = 24;
         // качество сигнала
         RectTransform sig = UiFx.Rect("Signal", _panel);
         Place(sig, 44f, 462f, 700f, 70f);
-        Label(sig, "Label", Loc.T("SIGNAL QUALITY", "КАЧЕСТВО СИГНАЛА"), 20, TextAlignmentOptions.TopLeft, TextDim, 0f, 0f, 400f, 28f).characterSpacing = 3f;
+        Label(sig, "Label", Loc.T("SIGNAL QUALITY", "КАЧЕСТВО СИГНАЛА"), 20, TextAlignmentOptions.TopLeft, TextDim, 0f, 0f, 400f, 28f).characterSpacing = 0f;
         _signalValue = UiFx.Text(sig, "Value", 34, TextAlignmentOptions.TopRight, Cyan, font);
-        _signalValue.fontStyle = FontStyles.Bold;
+        
         _signalValue.enableWordWrapping = false;
         _signalValue.rectTransform.anchorMin = _signalValue.rectTransform.anchorMax = new Vector2(1f, 1f);
         _signalValue.rectTransform.pivot = new Vector2(1f, 1f);
@@ -493,7 +493,7 @@ _caption.fontSize = 24;
         barBg.pivot = new Vector2(0.5f, 0f);
         barBg.offsetMin = new Vector2(0f, 4f);
         barBg.offsetMax = new Vector2(0f, 24f);
-        UiFx.Panel(barBg, new Color(1f, 1f, 1f, 0.08f), 10);
+        UiFx.Panel(barBg, new Color(0.788f, 0.765f, 0.647f, 0.08f), 10);
         _barFill = UiFx.Img(barBg, "Fill", UiFx.Rounded(10), Cyan, true);
         _barFill.rectTransform.anchorMin = new Vector2(0f, 0f);
         _barFill.rectTransform.anchorMax = new Vector2(0.02f, 1f);
@@ -509,7 +509,7 @@ _caption.fontSize = 24;
             17, TextAlignmentOptions.TopLeft, TextDim, 44f, 690f, 1152f, 24f);
 
         // вспышка при захвате
-        _flash = UiFx.Img(_panel, "Flash", UiFx.Rounded(28), new Color(1f, 1f, 1f, 0f), true);
+        _flash = UiFx.Img(_panel, "Flash", UiFx.Rounded(28), new Color(0.788f, 0.765f, 0.647f, 0f), true);
         UiFx.Stretch(_flash.rectTransform);
     }
 
@@ -551,7 +551,7 @@ _caption.fontSize = 24;
             tc.localRotation = Quaternion.Euler(0f, 0f, -deg);
 
             bool major = i % 5 == 0;
-            Image tick = UiFx.Img(tc, "T", UiFx.Rounded(2), new Color(1f, 1f, 1f, 0.16f), true);
+            Image tick = UiFx.Img(tc, "T", UiFx.Rounded(2), new Color(0.788f, 0.765f, 0.647f, 0.16f), true);
             RectTransform tr = tick.rectTransform;
             tr.anchorMin = tr.anchorMax = new Vector2(0.5f, 0.5f);
             tr.pivot = new Vector2(0.5f, 0.5f);
@@ -561,11 +561,11 @@ _caption.fontSize = 24;
         }
 
         // корпус ручки
-        Image knob = UiFx.Img(dialRt, "Knob", UiFx.Circle(), new Color(0.07f, 0.10f, 0.15f, 1f));
+        Image knob = UiFx.Img(dialRt, "Knob", UiFx.Circle(), new Color(0.09f, 0.09f, 0.071f, 1f));
         UiFx.Anchor(knob.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(224f, 224f));
         Image knobEdge = UiFx.Img(knob.transform, "Edge", UiFx.Ring(0.03f), new Color(Cyan.r, Cyan.g, Cyan.b, 0.55f));
         UiFx.Stretch(knobEdge.rectTransform);
-        Image knobInner = UiFx.Img(knob.transform, "Inner", UiFx.Circle(), new Color(0.10f, 0.14f, 0.20f, 1f));
+        Image knobInner = UiFx.Img(knob.transform, "Inner", UiFx.Circle(), new Color(0.09f, 0.09f, 0.071f, 1f));
         UiFx.Anchor(knobInner.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(172f, 172f));
 
         // указатель
@@ -578,29 +578,29 @@ _caption.fontSize = 24;
 
         // частота в центре
         _freqText = UiFx.Text(dialRt, "Freq", 46, TextAlignmentOptions.Center, Color.white, font);
-        _freqText.fontStyle = FontStyles.Bold;
+        
         _freqText.enableWordWrapping = false;
         UiFx.Anchor(_freqText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 8f), new Vector2(180f, 60f));
         TMP_Text unit = UiFx.Text(dialRt, "Unit", 20, TextAlignmentOptions.Center, TextDim, font);
         unit.text = Loc.T("kHz", "кГц");
         UiFx.Anchor(unit.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -30f), new Vector2(120f, 28f));
 
-        Label(_panel, "DialHint", Loc.T("FREQUENCY", "ЧАСТОТА"), 18, TextAlignmentOptions.Top, TextDim, 823f, 466f, 340f, 24f).characterSpacing = 4f;
+        Label(_panel, "DialHint", Loc.T("FREQUENCY", "ЧАСТОТА"), 18, TextAlignmentOptions.Top, TextDim, 823f, 466f, 340f, 24f).characterSpacing = 0f;
     }
 
     private void BuildProbability()
     {
         RectTransform prob = UiFx.Rect("Probability", _panel);
         Place(prob, 44f, 548f, 1152f, 128f);
-        UiFx.Panel(prob, new Color(1f, 1f, 1f, 0.05f), 20);
+        UiFx.Panel(prob, new Color(0.788f, 0.765f, 0.647f, 0.05f), 20);
 
-        Label(prob, "Label", Loc.T("REPLICANT PROBABILITY", "ВЕРОЯТНОСТЬ РЕПЛИКАНТА"), 20, TextAlignmentOptions.TopLeft, TextDim, 28f, 12f, 800f, 26f).characterSpacing = 3f;
+        Label(prob, "Label", Loc.T("REPLICANT PROBABILITY", "ВЕРОЯТНОСТЬ РЕПЛИКАНТА"), 20, TextAlignmentOptions.TopLeft, TextDim, 28f, 12f, 800f, 26f).characterSpacing = 0f;
 
         _percent = Label(prob, "Percent", "--", 76, TextAlignmentOptions.TopLeft, TextDim, 28f, 36f, 340f, 84f);
-        _percent.fontStyle = FontStyles.Bold;
+        
 
         _caption = Label(prob, "Caption", "", 30, TextAlignmentOptions.TopLeft, TextDim, 380f, 56f, 740f, 44f);
-        _caption.fontStyle = FontStyles.Bold;
+        
 
         // зоны: человек / неоднозначно / репликант
         RectTransform zones = UiFx.Rect("Zones", prob);

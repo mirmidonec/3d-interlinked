@@ -141,20 +141,32 @@ public int CurrentAmmo => GameState.Ammo;
     }
 private void ShootRaycast()
 {
-    Ray ray = new Ray(_cameraTransform.position, _cameraTransform.forward);
+    bool hitNpc = false;
+        Ray ray = new Ray(_cameraTransform.position, _cameraTransform.forward);
     if (Physics.Raycast(ray, out RaycastHit hitInfo, 100f))
     {
         if (hitInfo.collider.TryGetComponent<NpcBehaviour>(out var npc))
         {
             npc.TakeDamage();
+            hitNpc = true;
         }
     }
 
     // Патроны кончились, а цель жива: подозреваемый уходит, день не зависает.
+    if (!hitNpc && TryAttackOnMiss()) return;
     if (GameState.Ammo <= 0) StartCoroutine(EscapeIfEmpty());
 }
 
-private IEnumerator EscapeIfEmpty()
+private bool TryAttackOnMiss()
+    {
+        var npc = NpcChoiser.Instance != null ? NpcChoiser.Instance.currentNpc : null;
+        if (npc == null || npc.isDead || !GameState.SuspectIsReplicant) return false;
+        if (DialogueSystem.instance == null || !DialogueSystem.instance.iScHOICErEPLICANT) return false;
+        npc.BeginAttack(Loc.T("You missed. The replicant got to you.", "Вы промахнулись. Репликант добрался до вас."));
+        return true;
+    }
+
+    private IEnumerator EscapeIfEmpty()
 {
     yield return new WaitForSeconds(1.5f);
     var npc = NpcChoiser.Instance.currentNpc;

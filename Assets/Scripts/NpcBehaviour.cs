@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -36,12 +35,35 @@ public class NpcBehaviour : Interactable
     public string Condition;
     public bool IsReplicant;
 
+    [Header("Attack")]
+    [SerializeField] private float runSpeed = 4.5f;
+    [SerializeField] private float strikeDistance = 1.6f;
+    [SerializeField] private float shakeDuration = 1.7f;
+    [SerializeField] private float lungeDuration = 0.12f;
+    public AudioSource source2;
+    public AudioClip chase;
+    public AudioClip final;
+
+    public bool IsAttacking { get; private set; }
+
+    private Camera _cam;
+    private Transform _head;
+    private Quaternion _camRot;
+    private Quaternion _headRot0;
+    private Vector3 _headScale;
+    private Vector3 _lungeFrom;
+    private float _lungeK;
+    private float _shakePower;
+    private float _camShake;
+    private bool _lookAtNpc;
+    private bool _shaking;
+    private bool _lunging;
+
     protected override void Awake()
     {
         base.Awake();
         _box = GetComponent<BoxCollider>();
     }
-
 
     void Start()
     {
@@ -56,7 +78,7 @@ public class NpcBehaviour : Interactable
 
     void Update()
     {
-        if (isDead) return;
+        if (isDead || IsAttacking) return;
 
         animator.SetBool("isWalking", agent.velocity.magnitude > 0.1f);
         HandleFootsteps();
@@ -82,7 +104,6 @@ public class NpcBehaviour : Interactable
             HandleSit();
         }
     }
-    public Ending end;
 
     private void HandleFootsteps()
     {
@@ -142,11 +163,12 @@ public class NpcBehaviour : Interactable
 
             QuestManager.Instance.CompleteStep(0);
             StandUpAndLeave();
-        } else if (dialogue.IsDone && DialogueSystem.instance.iScHOICErEPLICANT)
+        }
+        else if (dialogue.IsDone && DialogueSystem.instance.iScHOICErEPLICANT)
         {
-             Message = PauseMenu.CurrentLanguage == PauseMenu.Language.English
-                ? "I need to kill him before he realizes."
-                : "Можешь идти домой";
+            Message = PauseMenu.CurrentLanguage == PauseMenu.Language.English
+               ? "I need to kill him before he realizes."
+               : "Можешь идти домой";
         }
         else
         {
@@ -211,99 +233,220 @@ public class NpcBehaviour : Interactable
             yield return null;
         }
 
-       animator.SetBool("isWalking", false);
-if (DayUI.Instance != null) DayUI.Instance.FinishDay(0.3f);
-else CameraEffectManager.Instance.StartEnd();
-Destroy(gameObject);
-    }
-
-public AudioSource source2;
-public AudioClip chase;
-public AudioClip final;
-public void StandUpAndChasePlayer()
-{
-    if (isDead) return;
-
-    StopAllCoroutines();
-
-    if (!agent.enabled)
-        agent.enabled = true;
-
-    isGoingBack = false;
-    hasSat = false;
-    hasOpenedDoor = true;
-
-    transform.position = sitPoint.position + sitPoint.forward * 0.5f;
-    transform.rotation = sitPoint.rotation;
-
-    agent.isStopped = false;
-    agent.SetDestination(player.transform.position);
-    source2.clip = chase;
-    source2.Play();
-
-    StartCoroutine(ChasePlayerRoutine());
-}
-
-[SerializeField] private float catchDistance = 1.5f;
-
-private IEnumerator ChasePlayerRoutine()
-{
-    while (!isDead)
-    {
-        if (agent.enabled && agent.isOnNavMesh)
-        {
-            agent.SetDestination(player.transform.position);
-
-            animator.SetBool("isWalking", agent.velocity.magnitude > 0.1f);
-
-            if (Vector3.Distance(transform.position, player.transform.position) <= catchDistance)
-            {
-                agent.isStopped = true;
-                animator.SetBool("isWalking", false);
-
-                OnPlayerCaught(); // Твой метод при поимке
-
-                yield break;
-            }
-        }
-
-        yield return new WaitForSeconds(0.2f);
-    }
-}
-
-private void OnPlayerCaught()
-{
-    source2.Stop();
-    source2.PlayOneShot(final);
-    end.StartEnd();
-}
-
-    private void HandleSit()
-    {
         animator.SetBool("isWalking", false);
-        animator.SetTrigger("sit");
+        if (DayUI.Instance != null) DayUI.Instance.FinishDay(0.3f);
+        else CameraEffectManager.Instance.StartEnd();
+        Destroy(gameObject);
+    }
 
-        transform.position = sitPoint.position;
+    public void BeginAttack(string reason)
+    {
+        if (IsAttacking || isDead) return;
+        IsAttacking = true;
+        StopAllCoroutines();
+        StartCoroutine(AttackRoutine(reason));
+    }
+
+    private static Transform FindDeep(Transform root, string part)
+    {
+        foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            if (t.name.ToLowerInvariant().Contains(part)) return t;
+        return null;
+    }
+
+    private void RunStep()
+    {
+        footstepTimer -= Time.deltaTime;
+        if (footstepTimer > 0f || footSource == null || walkClips == null || walkClips.Length == 0) return;
+        footSource.pitch = Random.Range(1f, 1.6f);
+        footSource.PlayOneShot(walkClips[Random.Range(0, walkClips.Length)]);
+        footstepTimer = 0.26f;
+    }
+
+    private IEnumerator AttackRoutine(string reason)
+    {
+        if (DayUI.Instance != null) DayUI.Instance.BeginCutscene();
+        else player.enabled = false;
+
+        _cam = player.playerCamera != null ? player.playerCamera : Camera.main;
+        _camRot = _cam.transform.rotation;
+        _head = animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
+        if (_head == null) _head = FindDeep(transform, "head");
+        if (_head == null) _head = transform;
+        _headScale = _head.localScale;
+        if (_box != null) _box.enabled = false;
+        _lookAtNpc = true;
+
+        yield return new WaitForSeconds(1.2f);
+
+        animator.ResetTrigger("sit");
+        animator.SetBool("isWalking", true);
+        animator.speed = 1.6f;
+
+        Vector3 start = sitPoint.position + sitPoint.forward * 0.5f;
+        NavMeshHit nh;
+        if (NavMesh.SamplePosition(start, out nh, 2f, NavMesh.AllAreas)) start = nh.position;
+        transform.position = start;
         transform.rotation = sitPoint.rotation;
 
-        _box.size = new Vector3(2f, 7.3f, 2f);
-        _box.center = new Vector3(-0.1f, 3f, 0.02f);
-
-
-        if (footSource != null && sitClip != null)
+        bool manual = false;
+        if (!agent.enabled) agent.enabled = true;
+        if (!agent.isOnNavMesh)
         {
-            footSource.PlayOneShot(sitClip);
+            agent.enabled = false;
+            manual = true;
+        }
+        else
+        {
+            agent.speed = runSpeed;
+            agent.acceleration = 40f;
+            agent.angularSpeed = 720f;
+            agent.stoppingDistance = 0f;
+            agent.isStopped = false;
         }
 
-        agent.enabled = false;
+        if (source2 != null && chase != null)
+        {
+            source2.clip = chase;
+            source2.loop = true;
+            source2.Play();
+        }
 
-        QuestManager.Instance.CompleteStep(0);
-        PlayerEntity.Instance.InteractDistance = 4.5f;
+        float t = 0f;
+        while (true)
+        {
+            t += Time.deltaTime;
+            Vector3 target = _cam.transform.position;
+            Vector3 flat = target - transform.position;
+            flat.y = 0f;
+            if (flat.magnitude <= strikeDistance) break;
+
+            if (!manual && (t > 5f || (!agent.pathPending && agent.hasPath && agent.remainingDistance < 0.3f)))
+            {
+                agent.enabled = false;
+                manual = true;
+            }
+
+            if (manual)
+            {
+                Vector3 dir = flat.normalized;
+                transform.position += dir * runSpeed * Time.deltaTime;
+                if (dir.sqrMagnitude > 0.001f)
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 10f * Time.deltaTime);
+            }
+            else
+            {
+                NavMeshHit th;
+                Vector3 dest = NavMesh.SamplePosition(target, out th, 3f, NavMesh.AllAreas) ? th.position : target;
+                agent.SetDestination(dest);
+            }
+
+            RunStep();
+            yield return null;
+        }
+
+        if (agent.enabled && agent.isOnNavMesh)
+        {
+            agent.isStopped = true;
+            agent.ResetPath();
+        }
+        animator.SetBool("isWalking", false);
+        animator.speed = 1f;
+        if (source2 != null)
+        {
+            source2.Stop();
+            source2.loop = false;
+        }
+
+        float f = 0f;
+        while (f < 0.3f)
+        {
+            f += Time.deltaTime;
+            Vector3 d = _cam.transform.position - transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 12f * Time.deltaTime);
+            yield return null;
+        }
+
+        _headRot0 = _head.localRotation;
+        _shaking = true;
+        float s = 0f;
+        while (s < shakeDuration)
+        {
+            s += Time.deltaTime;
+            float k = Mathf.Clamp01(s / shakeDuration);
+            _shakePower = Mathf.Lerp(0.25f, 1f, k * k);
+            _camShake = 0.12f * _shakePower;
+            yield return null;
+        }
+
+        _lookAtNpc = false;
+        _lungeFrom = _head.position;
+        _lungeK = 0f;
+        _lunging = true;
+        _shakePower = 0.6f;
+        _camShake = 1f;
+        if (source2 != null && final != null) source2.PlayOneShot(final);
+
+        float fov0 = _cam.fieldOfView;
+        float lk = 0f;
+        while (lk < 1f)
+        {
+            lk += Time.deltaTime / lungeDuration;
+            float e = 1f - Mathf.Pow(1f - Mathf.Clamp01(lk), 3f);
+            _lungeK = e;
+            _cam.fieldOfView = Mathf.Lerp(fov0, 100f, e);
+            yield return null;
+        }
+
+        float hold = 0f;
+        while (hold < 0.5f)
+        {
+            hold += Time.deltaTime;
+            _camShake = Mathf.Lerp(1f, 0.3f, hold / 0.5f);
+            yield return null;
+        }
+
+        if (DayUI.Instance != null) DayUI.Instance.ShowDeath(reason);
     }
+
+    private void LateUpdate()
+    {
+        if (!IsAttacking || _head == null || _cam == null) return;
+
+        if (_lookAtNpc)
+        {
+            Vector3 d = _head.position - _cam.transform.position;
+            if (d.sqrMagnitude > 0.01f)
+                _camRot = Quaternion.Slerp(_camRot, Quaternion.LookRotation(d.normalized, Vector3.up), 1f - Mathf.Exp(-5f * Time.deltaTime));
+        }
+
+        Quaternion noise = Quaternion.identity;
+        if (_camShake > 0.001f)
+            noise = Quaternion.Euler(Random.Range(-1f, 1f) * _camShake * 3f, Random.Range(-1f, 1f) * _camShake * 3f, Random.Range(-1f, 1f) * _camShake * 2f);
+        _cam.transform.rotation = _camRot * noise;
+
+        if (_shaking && _head != transform)
+        {
+            _head.localRotation = _headRot0 * Quaternion.Euler(
+                Random.Range(-1f, 1f) * 20f * _shakePower,
+                Random.Range(-1f, 1f) * 40f * _shakePower,
+                Random.Range(-1f, 1f) * 20f * _shakePower);
+        }
+
+        if (_lunging && _head != transform)
+        {
+            Vector3 target = _cam.transform.position + _camRot * Vector3.forward * 0.3f;
+            _head.position = Vector3.Lerp(_lungeFrom, target, _lungeK);
+            _head.localScale = _headScale * Mathf.Lerp(1f, 1.5f, _lungeK);
+        }
+    }
+
     public AudioClip dying;
     public void TakeDamage()
     {
-        if (isDead) return;
+        if (isDead || IsAttacking) return;
 
         isDead = true;
         GameState.SuspectKilled = true;
@@ -319,7 +462,29 @@ private void OnPlayerCaught()
             agent.enabled = false;
         }
         if (DayUI.Instance != null) DayUI.Instance.FinishDay(1.6f);
-else CameraEffectManager.Instance.StartEnd();
+        else CameraEffectManager.Instance.StartEnd();
         Destroy(gameObject, 5f);
+    }
+
+    private void HandleSit()
+    {
+        animator.SetBool("isWalking", false);
+        animator.SetTrigger("sit");
+
+        transform.position = sitPoint.position;
+        transform.rotation = sitPoint.rotation;
+
+        _box.size = new Vector3(2f, 7.3f, 2f);
+        _box.center = new Vector3(-0.1f, 3f, 0.02f);
+
+        if (footSource != null && sitClip != null)
+        {
+            footSource.PlayOneShot(sitClip);
+        }
+
+        agent.enabled = false;
+
+        QuestManager.Instance.CompleteStep(0);
+        PlayerEntity.Instance.InteractDistance = 4.5f;
     }
 }

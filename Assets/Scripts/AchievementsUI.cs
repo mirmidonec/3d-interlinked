@@ -31,13 +31,13 @@ public class AchievementsUI : MonoBehaviour
         go.AddComponent<AchievementsUI>();
     }
 
-    private static readonly Color PanelC = new Color(0.075f, 0.09f, 0.115f, 0.99f);
-    private static readonly Color RowOn = new Color(0.13f, 0.155f, 0.19f, 1f);
-    private static readonly Color RowOff = new Color(0.10f, 0.118f, 0.145f, 1f);
-    private static readonly Color TextMain = new Color(0.78f, 0.83f, 0.875f);
-    private static readonly Color TextDim = new Color(0.56f, 0.60f, 0.63f);
-    private static readonly Color Accent = new Color(0.35f, 0.65f, 0.82f);
-    private static readonly Color TileOff = new Color(0.17f, 0.19f, 0.23f, 1f);
+    private static readonly Color PanelC = new Color(0.09f, 0.09f, 0.071f, 0.99f);
+    private static readonly Color RowOn = new Color(0.09f, 0.09f, 0.071f, 1f);
+    private static readonly Color RowOff = new Color(0.09f, 0.09f, 0.071f, 1f);
+    private static readonly Color TextMain = new Color(0.788f, 0.765f, 0.647f);
+    private static readonly Color TextDim = new Color(0.498f, 0.478f, 0.376f);
+    private static readonly Color Accent = new Color(0.788f, 0.765f, 0.647f);
+    private static readonly Color TileOff = new Color(0.09f, 0.09f, 0.071f, 1f);
 
     private class IconView
     {
@@ -45,7 +45,7 @@ public class AchievementsUI : MonoBehaviour
         public TMP_Text q;
     }
 
-    private static readonly AchDef Hint = new AchDef("hint", "Achievements are here", "Open them from the pause menu (Esc).", 1, false, AchIcon.Star, new Color(0.70f, 0.55f, 0.20f));
+    private static readonly AchDef Hint = new AchDef("hint", "Achievements are here", "Open them from the pause menu (Esc).", 1, false, AchIcon.Star, new Color(0.788f, 0.557f, 0.165f));
 
     public static void ShowHint()
     {
@@ -156,7 +156,7 @@ public class AchievementsUI : MonoBehaviour
         v.glyph.preserveAspect = true;
 
         v.q = UiFx.Text(v.tile.transform, "Q", Mathf.RoundToInt(size * 0.55f), TextAlignmentOptions.Center, TextDim, font);
-        v.q.fontStyle = FontStyles.Bold;
+        
         v.q.text = "?";
         UiFx.Stretch(v.q.rectTransform);
         return v;
@@ -168,7 +168,7 @@ public class AchievementsUI : MonoBehaviour
         {
             v.tile.color = d.color;
             v.glyph.sprite = GetSprite(d.icon);
-            v.glyph.color = new Color(1f, 1f, 1f, 0.92f);
+            v.glyph.color = new Color(0.788f, 0.765f, 0.647f, 0.92f);
             v.glyph.gameObject.SetActive(true);
             v.q.gameObject.SetActive(false);
         }
@@ -191,15 +191,15 @@ public class AchievementsUI : MonoBehaviour
         var b = rt.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
         ColorBlock c = b.colors;
-        c.normalColor = new Color(0.17f, 0.21f, 0.26f, 1f);
-        c.highlightedColor = new Color(0.26f, 0.38f, 0.48f, 1f);
-        c.pressedColor = new Color(0.14f, 0.26f, 0.34f, 1f);
+        c.normalColor = new Color(0.09f, 0.09f, 0.071f, 1f);
+        c.highlightedColor = new Color(0.498f, 0.478f, 0.376f, 1f);
+        c.pressedColor = new Color(0.09f, 0.09f, 0.071f, 1f);
         c.selectedColor = c.normalColor;
         b.colors = c;
 
         TMP_Text l = UiFx.Text(rt, "Label", 20, TextAlignmentOptions.Center, Color.white, font);
-        l.fontStyle = FontStyles.Bold;
-        l.characterSpacing = 3f;
+        
+        l.characterSpacing = 0f;
         l.text = text;
         UiFx.Stretch(l.rectTransform);
 
@@ -211,7 +211,7 @@ public class AchievementsUI : MonoBehaviour
     {
         _toast = UiFx.Rect("Toast", _canvasRt);
         UiFx.Anchor(_toast, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-30f, -150f), new Vector2(520f, 112f));
-        UiFx.Panel(_toast, new Color(0.075f, 0.09f, 0.115f, 0.98f), 8);
+        UiFx.Panel(_toast, new Color(0.09f, 0.09f, 0.071f, 0.98f), 8);
         _toastGroup = _toast.gameObject.AddComponent<CanvasGroup>();
         _toastGroup.alpha = 0f;
         _toastGroup.blocksRaycasts = false;
@@ -233,12 +233,12 @@ public class AchievementsUI : MonoBehaviour
         TMP_Text label = UiFx.Text(col, "Label", 15, TextAlignmentOptions.MidlineLeft, Accent, font);
         _toastLabel = label;
         label.text = "ACHIEVEMENT UNLOCKED";
-        label.characterSpacing = 3f;
+        label.characterSpacing = 0f;
         label.enableWordWrapping = false;
         UiFx.Layout(label.gameObject, minH: 20f, prefH: 20f);
 
         _toastTitle = UiFx.Text(col, "Title", 27, TextAlignmentOptions.MidlineLeft, Color.white, font);
-        _toastTitle.fontStyle = FontStyles.Bold;
+        
         _toastTitle.enableWordWrapping = false;
         UiFx.Layout(_toastTitle.gameObject, minH: 34f, prefH: 34f);
 
@@ -304,8 +304,8 @@ public class AchievementsUI : MonoBehaviour
 
         TMP_Text title = UiFx.Text(panel, "Title", 34, TextAlignmentOptions.TopLeft, Color.white, font);
         title.text = "ACHIEVEMENTS";
-        title.fontStyle = FontStyles.Bold;
-        title.characterSpacing = 4f;
+        
+        title.characterSpacing = 0f;
         title.enableWordWrapping = false;
         Place(title.rectTransform, 40f, 26f, 600f, 48f);
 
@@ -315,14 +315,14 @@ public class AchievementsUI : MonoBehaviour
 
         RectTransform bar = UiFx.Rect("Bar", panel);
         Place(bar, 40f, 118f, 1000f, 10f);
-        UiFx.Panel(bar, new Color(1f, 1f, 1f, 0.08f), 3);
+        UiFx.Panel(bar, new Color(0.788f, 0.765f, 0.647f, 0.08f), 3);
         _barFill = UiFx.Img(bar, "Fill", UiFx.Rounded(3), Accent, true);
         _barFill.rectTransform.anchorMin = Vector2.zero;
         _barFill.rectTransform.anchorMax = new Vector2(0f, 1f);
         _barFill.rectTransform.offsetMin = Vector2.zero;
         _barFill.rectTransform.offsetMax = Vector2.zero;
 
-        Button close = MakeButton(panel, "CLOSE");
+        Button close = MakeButton(panel, "Close");
         UiFx.Anchor((RectTransform)close.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-40f, -28f), new Vector2(130f, 44f));
         close.onClick.AddListener(CloseList);
 
@@ -359,10 +359,10 @@ public class AchievementsUI : MonoBehaviour
         sbRt.pivot = new Vector2(1f, 0.5f);
         sbRt.sizeDelta = new Vector2(6f, 0f);
         sbRt.anchoredPosition = Vector2.zero;
-        UiFx.Panel(sbRt, new Color(1f, 1f, 1f, 0.06f), 4);
+        UiFx.Panel(sbRt, new Color(0.788f, 0.765f, 0.647f, 0.06f), 4);
         RectTransform slide = UiFx.Rect("Sliding", sbRt);
         UiFx.Stretch(slide);
-        Image handle = UiFx.Img(slide, "Handle", UiFx.Rounded(4), new Color(1f, 1f, 1f, 0.3f), true);
+        Image handle = UiFx.Img(slide, "Handle", UiFx.Rounded(4), new Color(0.788f, 0.765f, 0.647f, 0.3f), true);
         handle.raycastTarget = true;
         handle.rectTransform.offsetMin = Vector2.zero;
         handle.rectTransform.offsetMax = Vector2.zero;
@@ -462,7 +462,7 @@ public class AchievementsUI : MonoBehaviour
         UiFx.Layout(col.gameObject, flexW: 1f);
 
         TMP_Text t = UiFx.Text(col, "Title", 25, TextAlignmentOptions.MidlineLeft, un ? Color.white : TextMain, font);
-        t.fontStyle = FontStyles.Bold;
+        
         t.enableWordWrapping = false;
         t.text = hidden ? "Secret Achievement" : d.title;
         UiFx.Layout(t.gameObject, minH: 32f, prefH: 32f);
@@ -486,7 +486,7 @@ public class AchievementsUI : MonoBehaviour
             UiFx.Layout(pr.gameObject, minH: 18f, prefH: 18f);
 
             RectTransform track = UiFx.Rect("Track", pr);
-            UiFx.Panel(track, new Color(1f, 1f, 1f, 0.08f), 3);
+            UiFx.Panel(track, new Color(0.788f, 0.765f, 0.647f, 0.08f), 3);
             UiFx.Layout(track.gameObject, minW: 60f, minH: 10f, prefH: 10f, flexW: 1f);
             Image fill = UiFx.Img(track, "Fill", UiFx.Rounded(3), Accent, true);
             fill.rectTransform.anchorMin = Vector2.zero;
@@ -695,6 +695,6 @@ public class AchButtonLabel : MonoBehaviour
     private void OnEnable()
     {
         if (_t == null) _t = GetComponent<TMP_Text>();
-        _t.text = "ACHIEVEMENTS   <size=72%><color=#8F98A0>" + Achievements.UnlockedCount + " / " + Achievements.All.Length + "</color></size>";
+        _t.text = "Achievements   <size=72%><color=#7F7A60>" + Achievements.UnlockedCount + " / " + Achievements.All.Length + "</color></size>";
     }
 }
